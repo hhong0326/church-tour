@@ -251,7 +251,7 @@ window.TOUR = {
   //   E 엘리베이터 (부딪히면 층 고르기, EE 두 칸이면 양쪽 문)   s 계단 (밟으면 지도의 stairs 로 이동, way: "up"/"down")
   // objects 의 type
   //   person : 말 거는 사람. say(대사), sayAt(미션 번호별 대사, done 은 다 했을 때)
-  //            look: hair, shirt, pants, shoes 색 · style 머리 모양(short, bob, long, tail) · skirt 치마(true 또는 색) · glasses 안경 · kid 아이
+  //            look: hair, shirt, pants, shoes 색 · style 머리 모양(short, bob, long, tail) · skirt 치마(true 또는 색) · kid 아이
   //            give: { need, get } 이면 need 아이템을 주고 get 아이템을 받음 (sayGive, sayAfter). cry: 우는 표시
   //            invite: true 면 미션을 다 했을 때 초대장
   //   inst : 악기 (id 는 instruments 의 이름).   cafe : 카페 카운터.   sign : 안내판 (say)
@@ -336,6 +336,7 @@ window.TOUR = {
       room: "yeim",
       zone: { map: "4f", x: 0, y: 0, w: 22, h: 17, name: "본당" },   // 이 안에 있을 때만 서로 보임
       emotes: ["반가워요", "아멘", "할렐루야", "👏"],
+      chat: true,   // 본당에서 짧은 한마디(40자)를 말풍선으로. 기록은 남지 않습니다
     },
     maps: {
       "1f": {
@@ -410,7 +411,7 @@ window.TOUR = {
             sayAt: { "1": ["성경책? 무대 쪽에서는 못 봤어요.", "시온이는 늘 오른쪽 의자에 앉던데요?"] } },
           { type: "person", id: "pastor", x: 8, y: 3, dir: "down", name: "목사님", look: { hair: "#3b3b3b", shirt: "#1f2a44" },
             say: ["할렐루야! 예임교회에 오신 모든 분들 축복합니다.", "주일 대예배는 오전 11시예요. 편하게 오세요."] },
-          { type: "person", id: "guide", x: 10, y: 20, dir: "down", name: "안내 집사님", look: { hair: "#6b6b6b", shirt: "#2f6f4f", glasses: true }, invite: true,
+          { type: "person", id: "guide", x: 10, y: 20, dir: "down", name: "안내 집사님", look: { hair: "#6b6b6b", shirt: "#2f6f4f" }, invite: true,
             say: ["반가워요! 저는 안내를 맡고 있어요.", "3층에서 시온이가 울고 있던데, 한번 가 보시겠어요?"],
             sayAt: {
               "4": ["시온이를 도와주셨다면서요? 정말 고마워요.", "11월 29일 주일 오전 11시, 이곳에서 기다릴게요.", "초대장을 드릴게요!"],

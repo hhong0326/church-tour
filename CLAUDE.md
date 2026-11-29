@@ -6,7 +6,7 @@
 
 ## 규칙
 - 정적 파일만 쓴다. 빌드 도구, 프레임워크, npm 의존성, 서버, DB 를 추가하지 않는다.
-  예외: 도트 게임의 "함께하기" 서버(`server/`, Cloudflare Worker). 위치와 인사만 주고받고 저장하지 않는다. 없어도 게임이 동작해야 한다.
+  예외: 도트 게임의 "함께하기" 서버(`server/`, Cloudflare Worker). 위치, 인사, 짧은 한마디(채팅 말풍선)만 주고받고 저장하지 않는다. 없어도 게임이 동작해야 한다.
 - `index.html` 은 모든 교회가 같이 쓰는 엔진이다. 특정 교회의 이름, 문구, 좌표, 사진 경로를 넣지 않는다.
   예외: 맨 위의 공유 미리보기(`og:`) 메타 태그. 미리보기 수집기는 JS 를 실행하지 않아 `config.js` 로 뺄 수 없다.
 - 교회별 내용은 `config.js` 와 `photos/` 에만 둔다. 새 기능은 `config.js` 에서 켜고 끌 수 있게 만들고, 설정이 없어도 동작하는 기본값을 둔다.
@@ -36,12 +36,12 @@ python3 -m http.server 8000
 - 다른 페이지에 넣기: `#embed` (`Q`, `notify`, `userClose`). game.html 이 iframe 으로 쓴다
 
 ## 도트 게임 (game.html 의 script 안)
-- 그림: `TILE`(바닥, 벽), `THING`(악기, 물건), `personImg`(사람 16x16 도트, `POSE`, 머리 모양 `HAIR`, 치마·안경·아이)
+- 그림: `TILE`(바닥, 벽), `THING`(악기, 물건), `personImg`(사람 16x16 도트, `POSE`, 머리 모양 `HAIR`, 치마·아이)
 - 지도, 움직임: `maps`, `walkable`, `tryMove`, `tick`(rAF + 타이머 보조), `draw`
 - 살펴보기, 대화, 고르기 창: `interact`, `talk`/`advance`, `openMenu`/`menuPick` (엘리베이터 `elevatorMenu`, 카페 음료 `cafeMenu`)
 - 미션, 아이템: `emit`(일어난 일 기억, 앞질러도 진행), `updateQuest`, `addItem`/`dropItem`, `useObject`(사람 give, 카페는 `cafeMenu` 로 교환권), 가방 `openBag`
 - 만남(아이가 튀어나오는 화면): `checkEncounter`(arrived 에서), `startBattle`, `battleMenu`, `quiz`(성경 골든벨), `planeStart`/`battleA`/`bDraw`(종이비행기), `bondUp`(친해지기), `placeEncounters`
 - 층 이동: `tryMove`(E 엘리베이터), `arrived`/`useStairs`(s 계단), `warp`
 - 투어 화면 띄우기: `openTour`, `message` 수신 (coupon 이면 교환권 `st.ticket`)
-- 함께하기: `netZone`(구역 안에서만 연결), `netConnect`/`netPos`/2초 재전송, `others`. 서버는 `server/worker.js`
+- 함께하기: `netZone`(구역 안에서만 연결), `netConnect`/`netPos`/2초 재전송, `others`, 채팅 `#chat`(머리 위 말풍선, `chatMs`). 서버는 `server/worker.js`
 - 소리: `chipStart`/`chipPump`(bgm 을 사각파로), `blip`, `ding`, `fanfare`

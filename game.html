@@ -27,7 +27,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #cv.fade { opacity: 0; }
 #bub { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; overflow: hidden; }
 .bb { position: absolute; transform: translate(-50%, -100%); background: #fbf7ee; color: #2b2418; border: 2px solid #2b2418; border-radius: 8px;
-  padding: 2px 8px; font-size: 14px; line-height: 1.3; font-weight: 700; white-space: nowrap; }
+  padding: 2px 8px; font-size: 14px; line-height: 1.3; font-weight: 700; width: max-content; max-width: 170px; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
 .bb::after { content: ""; position: absolute; left: 50%; bottom: -6px; margin-left: -4px; border: 4px solid transparent; border-top-color: #2b2418; border-bottom: 0; }
 
 #hud { position: absolute; left: 0; right: 0; top: 0; padding: 10px 12px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
@@ -72,6 +72,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 #bag p { margin: 0; color: #6b5a3a; font-size: 14px; }
 #emotes { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; max-width: calc(100% - 20px); }
 #emotes button { font-size: 13px; padding: 6px 10px; }
+#chat { position: absolute; left: 10px; right: 10px; bottom: 10px; display: flex; gap: 6px; background: var(--panel); border: 1px solid var(--brass); border-radius: 12px; padding: 8px; }
+#chat input { flex: 1; min-width: 0; font: inherit; font-size: 16px; border: 0; border-radius: 8px; padding: 8px 10px; background: #fbf7ee; color: #2b2418; }
 #ticket { background: var(--paper); color: #2b2418; border-radius: 14px; padding: 18px; border: 2px dashed #b89a5e; display: flex; flex-direction: column; gap: 4px; }
 #ticket small { color: #7b6a48; }
 #ticket b { font-family: var(--font-display); font-size: 28px; }
@@ -153,6 +155,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
     <div id="menu" hidden role="menu"></div>
     <div id="bag" hidden role="dialog" aria-label="가방"></div>
     <div id="emotes" hidden aria-label="인사하기"></div>
+    <form id="chat" hidden autocomplete="off"><input id="chatIn" maxlength="40" enterkeyhint="send" aria-label="본당에 있는 사람들에게 할 말" placeholder="본당에 있는 사람들에게 한마디">
+      <button class="pill primary" type="submit">보내기</button><button class="pill" id="chatX" type="button" aria-label="닫기">✕</button></form>
   </div>
   <div id="pad">
     <div id="dpad" aria-label="방향">
@@ -375,7 +379,7 @@ var HAIR = {
 var STYLES = ["short", "bob", "long", "tail"];
 var SKIRT = { down: "..okkkkkkkkkko..", up: "..okkkkkkkkkko..", right: "...okkkkkkko...." };
 var spriteCache = {};
-// look: hair, shirt, pants, shoes 색 · style 머리 모양(short, bob, long, tail) · skirt 치마(true 또는 색) · glasses 안경 · kid 아이(작은 몸) · accent 후드 끈 색
+// look: hair, shirt, pants, shoes 색 · style 머리 모양(short, bob, long, tail) · skirt 치마(true 또는 색) · kid 아이(작은 몸) · accent 후드 끈 색
 function personImg(look, dir, frame) {
   look = look || {};
   var key = JSON.stringify(look) + dir + frame;
@@ -383,13 +387,12 @@ function personImg(look, dir, frame) {
   var shirt = look.shirt || "#3a6fb5", side = dir === "left" ? "right" : dir, flip = dir === "left";
   var pants = look.pants || "#3b4252";
   var pal = { o: "#2a2420", h: look.hair || "#2b2b2b", s: "#f2c9a0", e: "#2a2420", c: shirt, d: shade(shirt, 0.75), p: pants, f: look.shoes || "#3a3a3a",
-    k: typeof look.skirt === "string" ? look.skirt : shade(shirt, 0.62), g: "#4a5a6a" };
+    k: typeof look.skirt === "string" ? look.skirt : shade(shirt, 0.62) };
   var rows = POSE[side][frame].slice(), over = (HAIR[look.style] || {})[side] || {};
   Object.keys(over).forEach(function (y) { rows[y] = over[y]; });
   if (look.skirt) { rows[12] = SKIRT[side]; rows[13] = SKIRT[side]; rows[14] = rows[14].replace(/p/g, "s"); }
-  // 덧그림 (원래 줄 번호 기준): 안경, 후드 끈
+  // 덧그림 (원래 줄 번호 기준): 후드 끈
   var pts = [];
-  if (look.glasses) (side === "down" ? [[4, 6], [6, 6], [5, 7], [9, 6], [11, 6], [10, 7], [7, 5], [8, 5]] : side === "right" ? [[9, 6], [11, 6], [10, 7], [7, 6], [8, 6]] : []).forEach(function (q) { pts.push([q[0], q[1], "g"]); });
   if (look.accent) (side === "up" ? [[3, 10], [12, 10]] : side === "down" ? [[6, 10], [6, 11], [9, 10], [9, 11], [3, 10], [12, 10]] : [[5, 11], [6, 11], [7, 11]]).forEach(function (q) { pts.push([q[0], q[1], look.accent]); });
   rows = rows.map(function (r, y) { return r.split(""); });
   pts.forEach(function (q) { rows[q[1]][q[0]] = q[2]; });
@@ -578,7 +581,7 @@ function questTarget(o) {
 var held = [], last = 0, busyUntil = 0;
 function busy() {
   return !$("dialog").hidden || !$("menu").hidden || !$("bag").hidden || !$("overlay").hidden || !$("inviteV").hidden ||
-    !$("title").hidden || !$("battle").hidden || performance.now() < busyUntil;
+    !$("title").hidden || !$("battle").hidden || !$("chat").hidden || performance.now() < busyUntil;
 }
 function tryMove(d) {
   P.dir = d;
@@ -1052,6 +1055,7 @@ function netZone() {
   net.inZone = inside;
   if (inside) netConnect(); else netClose();
   $("emotes").hidden = !inside;
+  if (!inside) chatClose();
 }
 function netConnect() {
   if (net.ws || !net.inZone) return;
@@ -1066,6 +1070,7 @@ function netConnect() {
     else if (m.t === "pos") addOther(m);
     else if (m.t === "leave") delete others[m.id];
     else if (m.t === "emo" && others[m.id]) { others[m.id].emo = MULTI.emotes[m.e] || ""; others[m.id].emoUntil = performance.now() + 2500; }
+    else if (m.t === "chat" && others[m.id] && typeof m.text === "string") { others[m.id].emo = m.text.slice(0, 40); others[m.id].emoUntil = performance.now() + chatMs(m.text); }
     updateCount();
   };
   ws.onclose = function () { net.ws = null; others = {}; updateCount(); if (net.inZone) netRetry(); };
@@ -1097,6 +1102,24 @@ function updateCount() {
   });
   $("emotes").appendChild(b);
 });
+// 채팅 (multi.chat): 본당 안에서 짧은 한마디를 머리 위 말풍선으로. 기록은 남지 않는다
+function chatMs(t) { return Math.min(8000, 3000 + String(t).length * 120); }
+var lastChat = -1e9;
+function chatClose() { $("chat").hidden = true; $("chatIn").blur(); busyUntil = performance.now() + 150; }
+if (MULTI.chat) {
+  var cb = document.createElement("button"); cb.type = "button"; cb.className = "pill primary"; cb.textContent = "말하기";
+  cb.addEventListener("click", function () { held = []; $("chat").hidden = false; $("chatIn").focus(); });
+  $("emotes").appendChild(cb);
+}
+$("chat").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var t = $("chatIn").value.replace(/\s+/g, " ").trim().slice(0, 40), now = performance.now();
+  if (!t) return chatClose();
+  if (now - lastChat < 2000) return;   // 2초에 한 번
+  lastChat = now; netSend({ t: "chat", text: t }); myEmo = { text: t, until: now + chatMs(t) }; blip();
+  $("chatIn").value = ""; chatClose();
+});
+$("chatX").addEventListener("click", chatClose);
 
 /* ---------- 조작: 방향 패드, A, 키보드 ---------- */
 function press(d) {
@@ -1116,6 +1139,7 @@ A.addEventListener("pointerdown", function (e) { e.preventDefault(); A.classList
 var KEY = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right" };
 window.addEventListener("keydown", function (e) {
   if (!$("title").hidden || !$("overlay").hidden) return;
+  if (!$("chat").hidden) { if (e.key === "Escape") chatClose(); return; }   // 채팅 입력 중에는 글자를 그대로 둔다
   if (!$("inviteV").hidden) { if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); $("ivClose").click(); } return; }
   var d = KEY[e.key];
   if (d) { e.preventDefault(); if (!e.repeat) press(d); return; }

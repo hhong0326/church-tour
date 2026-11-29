@@ -1,8 +1,8 @@
 /*
  * 도트 게임 "함께하기" 서버 (Cloudflare Workers + Durable Objects)
  *
- * 하는 일: 같은 방(room)에 접속한 사람들끼리 캐릭터 위치와 정해진 인사(이모트 번호)만 주고받는다.
- * 하지 않는 일: 이름, 채팅, 로그인, 저장. 접속이 끊기면 아무것도 남지 않는다.
+ * 하는 일: 같은 방(room)에 접속한 사람들끼리 캐릭터 위치, 정해진 인사(이모트 번호), 짧은 한마디(40자)를 주고받는다.
+ * 하지 않는 일: 이름, 로그인, 저장, 대화 기록. 한마디는 그 순간 접속한 사람에게만 전하고 버린다.
  *
  * 주소: wss://<워커 주소>/room/<방 이름>
  * 게임(game.html)은 config.js 의 game.multi.server 에 이 워커 주소를 적으면 연결한다.
@@ -12,6 +12,10 @@ import { DurableObject } from "cloudflare:workers";
 const MAX_PEOPLE = 60;          // 한 방 최대 인원
 const BURST = 10, PER_SEC = 20; // 위치는 한 번에 10개까지, 그 뒤로는 1초에 20개까지만 받는다
 const MIN_EMO_MS = 1000;        // 인사는 1초에 한 번
+const MIN_CHAT_MS = 2000;       // 한마디는 2초에 한 번
+const MAX_CHAT = 40;            // 한마디 최대 글자 수
+// 거친 말은 가린다 (완벽하지 않음. 필요하면 더 적기)
+const BAD = ["시발", "씨발", "씨바", "ㅅㅂ", "ㅆㅂ", "병신", "ㅂㅅ", "개새", "좆", "존나", "fuck", "shit"];
 const DIRS = ["up", "down", "left", "right"];
 const COLOR = /^#[0-9a-fA-F]{6}$/;
 const STYLES = ["short", "bob", "long", "tail"];
@@ -36,7 +40,7 @@ export class Room extends DurableObject {
     if (this.ctx.getWebSockets().length >= MAX_PEOPLE) return new Response("Room full", { status: 503 });
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
-    const me = { id: crypto.randomUUID().slice(0, 8), x: 0, y: 0, dir: "down", look: {}, ready: false, tokens: BURST, at: Date.now(), lastEmo: 0 };
+    const me = { id: crypto.randomUUID().slice(0, 8), x: 0, y: 0, dir: "down", look: {}, ready: false, tokens: BURST, at: Date.now(), lastEmo: 0, lastChat: 0 };
     server.serializeAttachment(me);
     // 새로 온 사람에게 지금 있는 사람들을 알려 준다
     const others = this.people().filter((p) => p.ready && p.id !== me.id).map(publicOf);
@@ -82,6 +86,13 @@ export class Room extends DurableObject {
       me.lastEmo = now;
       ws.serializeAttachment(me);
       this.broadcast(ws, { t: "emo", id: me.id, e });
+    } else if (m.t === "chat") {
+      if (!me.ready || now - me.lastChat < MIN_CHAT_MS || typeof m.text !== "string") return;
+      const text = cleanChat(m.text);
+      if (!text) return;
+      me.lastChat = now;
+      ws.serializeAttachment(me);
+      this.broadcast(ws, { t: "chat", id: me.id, text });
     }
   }
 
@@ -98,6 +109,13 @@ export class Room extends DurableObject {
     const me = ws.deserializeAttachment();
     if (me && me.ready) this.broadcast(ws, { t: "leave", id: me.id });
   }
+}
+
+function cleanChat(raw) {
+  let t = Array.from(raw.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "").replace(/\s+/g, " ").trim()).slice(0, MAX_CHAT).join("");
+  const plain = t.replace(/[\s.,_\-!?~*^]/g, "").toLowerCase();
+  if (BAD.some((w) => plain.includes(w))) return "(바른 말 고운 말 ♡)";
+  return t;
 }
 
 function publicOf(p) {
