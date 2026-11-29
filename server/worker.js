@@ -8,14 +8,14 @@
  * 게임(game.html)은 config.js 의 game.multi.server 에 이 워커 주소를 적으면 연결한다.
  */
 import { DurableObject } from "cloudflare:workers";
+import { BAD_WORDS } from "./badwords.js";
 
 const MAX_PEOPLE = 60;          // 한 방 최대 인원
 const BURST = 10, PER_SEC = 20; // 위치는 한 번에 10개까지, 그 뒤로는 1초에 20개까지만 받는다
 const MIN_EMO_MS = 1000;        // 인사는 1초에 한 번
 const MIN_CHAT_MS = 2000;       // 한마디는 2초에 한 번
 const MAX_CHAT = 40;            // 한마디 최대 글자 수
-// 거친 말은 가린다 (완벽하지 않음. 필요하면 더 적기)
-const BAD = ["시발", "씨발", "씨바", "ㅅㅂ", "ㅆㅂ", "병신", "ㅂㅅ", "개새", "좆", "존나", "fuck", "shit"];
+// 거친 말은 가린다 (badwords.js 목록. 완벽하지 않음, 필요하면 그 파일에 더 적기)
 const DIRS = ["up", "down", "left", "right"];
 const COLOR = /^#[0-9a-fA-F]{6}$/;
 const STYLES = ["short", "bob", "long", "tail"];
@@ -113,8 +113,9 @@ export class Room extends DurableObject {
 
 function cleanChat(raw) {
   let t = Array.from(raw.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, "").replace(/\s+/g, " ").trim()).slice(0, MAX_CHAT).join("");
-  const plain = t.replace(/[\s.,_\-!?~*^]/g, "").toLowerCase();
-  if (BAD.some((w) => plain.includes(w))) return "(바른 말 고운 말 ♡)";
+  // 띄어쓰기는 지우지 않는다: "2시 발표"가 "시발"로 걸리지 않게. 띄어 쓴 욕은 목록에 따로 있다
+  const plain = t.replace(/[.,_\-!?~*^]/g, "").replace(/\s+/g, " ").toLowerCase();
+  if (BAD_WORDS.some((w) => plain.includes(w))) return "(바른 말 고운 말 ♡)";
   return t;
 }
 
