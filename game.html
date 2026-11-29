@@ -383,13 +383,13 @@ function personImg(look, dir, frame) {
   var shirt = look.shirt || "#3a6fb5", side = dir === "left" ? "right" : dir, flip = dir === "left";
   var pants = look.pants || "#3b4252";
   var pal = { o: "#2a2420", h: look.hair || "#2b2b2b", s: "#f2c9a0", e: "#2a2420", c: shirt, d: shade(shirt, 0.75), p: pants, f: look.shoes || "#3a3a3a",
-    k: typeof look.skirt === "string" ? look.skirt : shade(shirt, 0.62), g: "#7d93a8" };
+    k: typeof look.skirt === "string" ? look.skirt : shade(shirt, 0.62), g: "#4a5a6a" };
   var rows = POSE[side][frame].slice(), over = (HAIR[look.style] || {})[side] || {};
   Object.keys(over).forEach(function (y) { rows[y] = over[y]; });
   if (look.skirt) { rows[12] = SKIRT[side]; rows[13] = SKIRT[side]; rows[14] = rows[14].replace(/p/g, "s"); }
   // 덧그림 (원래 줄 번호 기준): 안경, 후드 끈
   var pts = [];
-  if (look.glasses) (side === "down" ? [[4, 6], [6, 6], [7, 6], [8, 6], [9, 6], [11, 6]] : side === "right" ? [[8, 6], [9, 6], [11, 6]] : []).forEach(function (q) { pts.push([q[0], q[1], "g"]); });
+  if (look.glasses) (side === "down" ? [[4, 6], [6, 6], [5, 7], [9, 6], [11, 6], [10, 7], [7, 5], [8, 5]] : side === "right" ? [[9, 6], [11, 6], [10, 7], [7, 6], [8, 6]] : []).forEach(function (q) { pts.push([q[0], q[1], "g"]); });
   if (look.accent) (side === "up" ? [[3, 10], [12, 10]] : side === "down" ? [[6, 10], [6, 11], [9, 10], [9, 11], [3, 10], [12, 10]] : [[5, 11], [6, 11], [7, 11]]).forEach(function (q) { pts.push([q[0], q[1], look.accent]); });
   rows = rows.map(function (r, y) { return r.split(""); });
   pts.forEach(function (q) { rows[q[1]][q[0]] = q[2]; });
