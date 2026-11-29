@@ -14,6 +14,7 @@ const BURST = 10, PER_SEC = 20; // 위치는 한 번에 10개까지, 그 뒤로�
 const MIN_EMO_MS = 1000;        // 인사는 1초에 한 번
 const DIRS = ["up", "down", "left", "right"];
 const COLOR = /^#[0-9a-fA-F]{6}$/;
+const STYLES = ["short", "bob", "long", "tail"];
 
 export default {
   async fetch(request, env) {
@@ -70,7 +71,8 @@ export class Room extends DurableObject {
       if (x < 0 || y < 0 || x > 200 || y > 200) return;
       me.x = x; me.y = y; me.dir = DIRS.includes(m.dir) ? m.dir : "down";
       const look = m.look || {};
-      me.look = { hair: COLOR.test(look.hair) ? look.hair : "#2b2b2b", shirt: COLOR.test(look.shirt) ? look.shirt : "#3a6fb5" };
+      me.look = { hair: COLOR.test(look.hair) ? look.hair : "#2b2b2b", shirt: COLOR.test(look.shirt) ? look.shirt : "#3a6fb5",
+        style: STYLES.includes(look.style) ? look.style : "short", skirt: look.skirt === true };
       me.ready = true;
       ws.serializeAttachment(me);
       this.broadcast(ws, { t: "pos", ...publicOf(me) });

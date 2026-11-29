@@ -250,7 +250,8 @@ window.TOUR = {
   //   t 탁자   c 의자   k 카운터   p 화분   g 유리문   D 문   L 강대상   (빈칸) 막힌 곳
   //   E 엘리베이터 (부딪히면 층 고르기, EE 두 칸이면 양쪽 문)   s 계단 (밟으면 지도의 stairs 로 이동, way: "up"/"down")
   // objects 의 type
-  //   person : 말 거는 사람. say(대사), sayAt(미션 번호별 대사, done 은 다 했을 때), look(머리, 옷 색)
+  //   person : 말 거는 사람. say(대사), sayAt(미션 번호별 대사, done 은 다 했을 때)
+  //            look: hair, shirt, pants, shoes 색 · style 머리 모양(short, bob, long, tail) · skirt 치마(true 또는 색) · glasses 안경 · kid 아이
   //            give: { need, get } 이면 need 아이템을 주고 get 아이템을 받음 (sayGive, sayAfter). cry: 우는 표시
   //            invite: true 면 미션을 다 했을 때 초대장
   //   inst : 악기 (id 는 instruments 의 이름).   cafe : 카페 카운터.   sign : 안내판 (say)
@@ -308,7 +309,7 @@ window.TOUR = {
       { id: "hajun", name: "하준", call: "하준이", tag: "아동부",
         after: "talk:zion", zone: { map: "3f", x: 0, y: 17, w: 12, h: 5 },
         stay: { map: "3f", x: 8, y: 18, dir: "left" },
-        look: { hair: "#1c1c1c", shirt: "#222228", pants: "#2c3446", shoes: "#d32f2f", accent: "#e53935" },
+        look: { hair: "#1c1c1c", shirt: "#222228", pants: "#2c3446", shoes: "#d32f2f", accent: "#e53935", kid: true },
         appear: "앗! 아동부 하준이가 튀어나왔다!",
         intro: ["잠깐만요! 어디 가요? 저랑 놀고 가요!", "저랑 친해지면 선물 줄게요."],
         hearts: 3,
@@ -350,7 +351,7 @@ window.TOUR = {
         ],
         areas: [{ x: 0, y: 0, w: 12, h: 7, name: "1층 엘리베이터 앞", scene: "elevator1f" }],
         objects: [
-          { type: "person", id: "greeter", x: 8, y: 4, dir: "left", name: "안내 청년", look: { hair: "#4a3020", shirt: "#4f8a3c" },
+          { type: "person", id: "greeter", x: 8, y: 4, dir: "left", name: "안내 청년", look: { hair: "#4a3020", shirt: "#4f8a3c", style: "bob" },
             say: ["안녕하세요! 예임교회에 오신 걸 환영해요.", "교회는 이 건물 3층부터 5층까지예요. 5층은 지금 준비 중이에요.", "그런데… 아까 3층에서 시온이가 울고 있는 걸 봤어요.", "왼쪽 위 엘리베이터로 걸어가면 층을 고를 수 있어요."],
             sayAt: { "done": ["미션을 다 하셨군요! 축제 날 꼭 만나요."] } },
           { type: "sign", x: 4, y: 0, say: ["건물 안내 · 예임교회", "3층: 예:ON 카페\n4층: 본당\n5층: 준비 중", "엘리베이터를 타고 올라오세요."] },
@@ -409,7 +410,7 @@ window.TOUR = {
             sayAt: { "1": ["성경책? 무대 쪽에서는 못 봤어요.", "시온이는 늘 오른쪽 의자에 앉던데요?"] } },
           { type: "person", id: "pastor", x: 8, y: 3, dir: "down", name: "목사님", look: { hair: "#3b3b3b", shirt: "#1f2a44" },
             say: ["할렐루야! 예임교회에 오신 모든 분들 축복합니다.", "주일 대예배는 오전 11시예요. 편하게 오세요."] },
-          { type: "person", id: "guide", x: 10, y: 20, dir: "down", name: "안내 집사님", look: { hair: "#6b6b6b", shirt: "#2f6f4f" }, invite: true,
+          { type: "person", id: "guide", x: 10, y: 20, dir: "down", name: "안내 집사님", look: { hair: "#6b6b6b", shirt: "#2f6f4f", glasses: true }, invite: true,
             say: ["반가워요! 저는 안내를 맡고 있어요.", "3층에서 시온이가 울고 있던데, 한번 가 보시겠어요?"],
             sayAt: {
               "4": ["시온이를 도와주셨다면서요? 정말 고마워요.", "11월 29일 주일 오전 11시, 이곳에서 기다릴게요.", "초대장을 드릴게요!"],
@@ -454,14 +455,14 @@ window.TOUR = {
         ],
         objects: [
           { type: "cafe", x: 4, y: 2 },
-          { type: "person", id: "barista", x: 4, y: 1, dir: "down", name: "바리스타", look: { hair: "#3b2a20", shirt: "#1f2a44" },
+          { type: "person", id: "barista", x: 4, y: 1, dir: "down", name: "바리스타", look: { hair: "#3b2a20", shirt: "#1f2a44", style: "tail" },
             say: ["어서 오세요, 예:ON 카페입니다!", "커피 쿠폰이 있으면 카운터에서 A 를 눌러 주세요.", "실제 음료 교환권으로 바꿔 드려요."] },
-          { type: "person", id: "zion", x: 3, y: 12, dir: "down", name: "시온", look: { hair: "#3b2a20", shirt: "#7fb3d5" }, cry: true,
+          { type: "person", id: "zion", x: 3, y: 12, dir: "down", name: "시온", look: { hair: "#3b2a20", shirt: "#7fb3d5", kid: true }, cry: true,
             say: ["흑흑… 제 파란 성경책이 없어졌어요.", "아까 4층 본당 예배 때 의자에 두고 온 것 같아요…", "찾아 주실 수 있어요?"],
             give: { need: "bible", get: "coupon" },
             sayGive: ["앗, 제 성경책이에요! 찾아 주셔서 고마워요!", "이거 받으세요. 엄마가 준 커피 쿠폰이에요.", "예:ON 카페에 가져가면 진짜 음료로 바꿔 줘요!"],
             sayAfter: ["성경책 찾아 주셔서 고마워요!", "시온은 성경에도 나오는 이름이에요. 하나님이 사랑하시는 곳이래요."] },
-          { type: "person", id: "friend", x: 10, y: 8, dir: "left", name: "교회 친구", look: { hair: "#8a5a2b", shirt: "#c0392b" },
+          { type: "person", id: "friend", x: 10, y: 8, dir: "left", name: "교회 친구", look: { hair: "#8a5a2b", shirt: "#c0392b", style: "long", skirt: true },
             say: ["여기는 3층이에요. 책도 읽고, 이야기도 나누고, 커피도 마시는 곳이에요.", "4층으로는 저기 계단으로도 갈 수 있어요."] },
         ],
       },

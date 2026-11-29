@@ -105,6 +105,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .big { border: 0; border-radius: 12px; padding: 14px; font-size: 17px; text-decoration: none; display: block; }
 .card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .card a.link { color: var(--muted); font-size: 14px; }
+#lookBtns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
 #title canvas { image-rendering: pixelated; width: 96px; height: 96px; margin: 0 auto; }
 #overlay { position: fixed; inset: 0; background: var(--ink); }
 #overlay iframe { width: 100%; height: 100%; border: 0; display: block; }
@@ -171,7 +172,12 @@ button { font: inherit; color: inherit; cursor: pointer; }
     <canvas id="titleArt" width="16" height="16"></canvas>
     <h1 id="tTitle"></h1>
     <p class="sub" id="tSub"></p>
-    <button class="pill" id="lookBtn" type="button">모습 바꾸기</button>
+    <div id="lookBtns" aria-label="내 모습 고르기">
+      <button class="pill" id="styleBtn" type="button">머리 모양</button>
+      <button class="pill" id="hairBtn" type="button">머리 색</button>
+      <button class="pill" id="shirtBtn" type="button">옷 색</button>
+      <button class="pill" id="skirtBtn" type="button">바지 · 치마</button>
+    </div>
     <button class="big primary" id="startBtn" type="button">시작하기</button>
     <button class="big pill" id="newBtn" type="button" hidden>처음부터 하기</button>
     <a class="link" href="index.html">360도 사진 투어로 보기</a>
@@ -355,23 +361,44 @@ function shade(hex, k) {
   var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
   return "rgb(" + Math.round(r * k) + "," + Math.round(g * k) + "," + Math.round(b * k) + ")";
 }
+// 머리 모양: 기본(short) 그림에서 바뀌는 줄만 적는다 (줄 번호: 내용). 왼쪽 보기는 오른쪽 그림을 뒤집어 쓴다
+var HAIR = {
+  bob: { down: { 5: "..ohhsssssshho..", 6: "..ohsessssesho..", 7: "..ohossssssoho..", 8: "...o.oossoo.o..." },
+    up: { 7: "...ohhhhhhhho...", 8: "....oooooooo...." }, right: { 7: "...ohhssssso....", 8: "...oooossoo....." } },
+  long: { down: { 5: "..ohhsssssshho..", 6: "..ohsessssesho..", 7: "..ohhsssssshho..", 8: "..ohhoossoohho..", 9: "..ohccccccccho..", 10: "..ohdccccccdho.." },
+    up: { 8: "...ohhhhhhhho...", 9: "...ohhhhhhhho...", 10: "..ochhhhhhhhco.." },
+    right: { 7: "...ohhssssso....", 8: "...ohhossoo.....", 9: "...ohhccccco....", 10: "...ohhccdcco...." } },
+  tail: { down: { 3: "...ohhhhhhhhho..", 4: "...ohhhhhhhhhho.", 5: "...ohsssssshoho.", 6: "...osessssesoho.", 7: "....osssssso.o.." },
+    up: { 3: "..ohhhhhhhhho...", 4: ".ohhhhhhhhhho...", 5: ".ohohhhhhhhho...", 6: ".ohohhhhhhhho...", 7: "..o.ohhhhhho...." },
+    right: { 4: ".ohhhhhhhhho....", 5: ".ohhhhhhsssso...", 6: ".ohohhhssseso...", 7: ".ohoohssssso....", 8: "..o..oossoo....." } }
+};
+var STYLES = ["short", "bob", "long", "tail"];
+var SKIRT = { down: "..okkkkkkkkkko..", up: "..okkkkkkkkkko..", right: "...okkkkkkko...." };
 var spriteCache = {};
+// look: hair, shirt, pants, shoes 색 · style 머리 모양(short, bob, long, tail) · skirt 치마(true 또는 색) · glasses 안경 · kid 아이(작은 몸) · accent 후드 끈 색
 function personImg(look, dir, frame) {
   look = look || {};
-  var key = [look.hair, look.shirt, look.pants, look.shoes, look.accent, dir, frame].join();
+  var key = JSON.stringify(look) + dir + frame;
   if (spriteCache[key]) return spriteCache[key];
-  var shirt = look.shirt || "#3a6fb5";
-  var pal = { o: "#2a2420", h: look.hair || "#2b2b2b", s: "#f2c9a0", e: "#2a2420", c: shirt, d: shade(shirt, 0.75), p: look.pants || "#3b4252", f: look.shoes || "#3a3a3a" };
-  var rows = POSE[dir === "left" ? "right" : dir][frame], flip = dir === "left";
+  var shirt = look.shirt || "#3a6fb5", side = dir === "left" ? "right" : dir, flip = dir === "left";
+  var pants = look.pants || "#3b4252";
+  var pal = { o: "#2a2420", h: look.hair || "#2b2b2b", s: "#f2c9a0", e: "#2a2420", c: shirt, d: shade(shirt, 0.75), p: pants, f: look.shoes || "#3a3a3a",
+    k: typeof look.skirt === "string" ? look.skirt : shade(shirt, 0.62), g: "#7d93a8" };
+  var rows = POSE[side][frame].slice(), over = (HAIR[look.style] || {})[side] || {};
+  Object.keys(over).forEach(function (y) { rows[y] = over[y]; });
+  if (look.skirt) { rows[12] = SKIRT[side]; rows[13] = SKIRT[side]; rows[14] = rows[14].replace(/p/g, "s"); }
+  // 덧그림 (원래 줄 번호 기준): 안경, 후드 끈
+  var pts = [];
+  if (look.glasses) (side === "down" ? [[4, 6], [6, 6], [7, 6], [8, 6], [9, 6], [11, 6]] : side === "right" ? [[8, 6], [9, 6], [11, 6]] : []).forEach(function (q) { pts.push([q[0], q[1], "g"]); });
+  if (look.accent) (side === "up" ? [[3, 10], [12, 10]] : side === "down" ? [[6, 10], [6, 11], [9, 10], [9, 11], [3, 10], [12, 10]] : [[5, 11], [6, 11], [7, 11]]).forEach(function (q) { pts.push([q[0], q[1], look.accent]); });
+  rows = rows.map(function (r, y) { return r.split(""); });
+  pts.forEach(function (q) { rows[q[1]][q[0]] = q[2]; });
+  // 아이: 몸통 한 줄, 다리 한 줄을 빼서 두 칸 작게
+  if (look.kid) { rows.splice(13, 1); rows.splice(10, 1); rows.unshift([], []); }
   return (spriteCache[key] = paint(function (R) {
     rows.forEach(function (row, y) {
-      for (var x = 0; x < 16; x++) { var ch = row[x]; if (pal[ch]) R(flip ? 15 - x : x, y, 1, 1, pal[ch]); }
+      for (var x = 0; x < 16; x++) { var ch = row[x], col = pal[ch] || (ch && ch.length > 1 ? ch : null); if (col) R(flip ? 15 - x : x, y, 1, 1, col); }
     });
-    // accent: 후드티 끈과 소매 줄 색 (예: 검은 후드티에 빨간 포인트)
-    if (look.accent) {
-      var pts = dir === "up" ? [[3, 10], [12, 10]] : dir === "down" ? [[6, 10], [6, 11], [9, 10], [9, 11], [3, 10], [12, 10]] : [[6, 10], [7, 10], [8, 10]];
-      pts.forEach(function (q) { R(flip ? 15 - q[0] : q[0], q[1], 1, 1, look.accent); });
-    }
   }));
 }
 // 내 캐릭터 모습: 처음 시작할 때 고르고(모습 바꾸기) 저장한다. 함께 접속한 사람에게도 이 모습으로 보인다
@@ -512,7 +539,7 @@ function draw() {
       q = at(o.x, o.y - 0.25);
       shadow(q);
       ctx.drawImage(personImg(o.look, o.dir || "down", 0), q[0], q[1]);
-      if (o.cry && !st.given[o.id] && (now / 400 | 0) % 2) { ctx.fillStyle = "#5dade2"; ctx.fillRect(q[0] + 4, q[1] + 8, 1, 2); ctx.fillRect(q[0] + 11, q[1] + 9, 1, 2); }
+      if (o.cry && !st.given[o.id] && (now / 400 | 0) % 2) { var ky = o.look && o.look.kid ? 2 : 0; ctx.fillStyle = "#5dade2"; ctx.fillRect(q[0] + 4, q[1] + 8 + ky, 1, 2); ctx.fillRect(q[0] + 11, q[1] + 9 + ky, 1, 2); }
       // 돌려받은 물건을 품에 안고 있다 (시온이의 파란 성경책)
       if (o.give && st.given[o.id] && itemImg(o.give.need)) ctx.drawImage(itemImg(o.give.need), 0, 0, 16, 16, q[0] + 5, q[1] + 9, 6, 6);
       if (questTarget(o)) drawBang(q, now);
@@ -1210,12 +1237,13 @@ if (saved && saved.st) { st = saved.st; st.found = st.found || {}; st.counts = s
 if (!st.look) st.look = { hair: HAIRS[0], shirt: SHIRTS[0] };
 function drawTitleArt() { var art = $("titleArt").getContext("2d"); art.clearRect(0, 0, 16, 16); art.drawImage(personImg(st.look, "down", 0), 0, 0); }
 drawTitleArt();
-$("lookBtn").addEventListener("click", function () {
-  // 옷 색을 먼저 바꾸고, 한 바퀴 돌면 머리색도 바꾼다
-  var si = (SHIRTS.indexOf(st.look.shirt) + 1) % SHIRTS.length, hi = HAIRS.indexOf(st.look.hair);
-  if (si === 0) hi = (hi + 1) % HAIRS.length;
-  st.look = { hair: HAIRS[Math.max(0, hi)], shirt: SHIRTS[si] }; drawTitleArt(); blip();
-});
+// 내 모습 고르기: 머리 모양, 머리 색, 옷 색, 바지/치마를 하나씩 돌려 가며 바꾼다
+function nextOf(list, v) { return list[(Math.max(0, list.indexOf(v)) + 1) % list.length]; }
+function lookSet(k, v) { st.look[k] = v; drawTitleArt(); blip(); }
+$("styleBtn").addEventListener("click", function () { lookSet("style", nextOf(STYLES, st.look.style || "short")); });
+$("hairBtn").addEventListener("click", function () { lookSet("hair", nextOf(HAIRS, st.look.hair)); });
+$("shirtBtn").addEventListener("click", function () { lookSet("shirt", nextOf(SHIRTS, st.look.shirt)); });
+$("skirtBtn").addEventListener("click", function () { lookSet("skirt", !st.look.skirt); });
 if (saved && saved.st && (saved.st.q > 0 || saved.st.items.length)) { $("startBtn").textContent = "이어서 하기"; $("newBtn").hidden = false; }
 function begin(fresh) {
   if (fresh) { var look = st.look; st = freshState(); st.look = look; }
@@ -1230,7 +1258,7 @@ $("startBtn").addEventListener("click", function () { begin(false); });
 $("newBtn").addEventListener("click", function () { begin(true); });
 soundBtn(); resize(); updateHud(); updateQuest(); updateBag();
 requestAnimationFrame(frame);
-if (location.hash === "#debug") window.GAME = { P: P, st: function () { return st; }, busy: busy, others: function () { return others; }, net: net };   // 자동 시험용
+if (location.hash === "#debug") window.GAME = { P: P, personImg: personImg, st: function () { return st; }, busy: busy, others: function () { return others; }, net: net };   // 자동 시험용
 })();
 </script>
 </body>
