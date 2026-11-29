@@ -662,7 +662,9 @@ function hintFor(x, y) {
   var f = (G.finds || []).filter(function (f) { return f.hint && f.map === P.map && q.until === "get:" + f.item && !st.found[findKey(f)]; })[0];
   if (!f) return "";
   var d = Math.abs(f.x - x) + Math.abs(f.y - y);
-  return f.hint[d <= 2 ? 2 : d <= 5 ? 1 : 0] || "";
+  // {dir}: 물건이 살펴본 곳보다 위(무대 쪽)면 "앞", 아래면 "뒤", 같은 줄이면 "옆"
+  var dir = f.y < y ? "앞" : f.y > y ? "뒤" : "옆";
+  return (f.hint[d <= 2 ? 2 : d <= 5 ? 1 : 0] || "").replace(/\{dir\}/g, dir);
 }
 function useObject(o) {
   if (o.type === "person") {
