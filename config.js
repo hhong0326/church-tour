@@ -269,6 +269,10 @@ window.TOUR = {
       { label: "3층 카페", map: "3f", x: 4, y: 21, dir: "up" },
       { label: "1층", map: "1f", x: 1, y: 1, dir: "down" },
     ],
+    // 준비 중인 곳: 이 칸에 들어서면 안내 문구만 나오고 한 칸 물러섭니다 (예: 1층 바깥으로 나가는 문)
+    soon: [
+      { map: "1f", x: 4, y: 6, w: 4, h: 1, say: ["문 밖은 예임교회가 있는 동네예요.", "바깥은 지금 준비하고 있어요. 다음 이야기에서 함께 나가 봐요!"] },
+    ],
     items: {
       // icon: 가방 그림 (bible, coupon, ticket, candy, plane, box),  color: 겉 색
       bible: { name: "시온이의 성경책", desc: "앞장에 '시온' 이라고 적힌 작은 파란 성경책", icon: "bible", color: "#2f5fae" },

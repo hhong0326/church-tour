@@ -563,7 +563,11 @@ function tryMove(d) {
 function arrived() {
   var m = maps[P.map];
   if (tileAt(m, P.x, P.y) === "s" && m.stairs && maps[m.stairs.to]) return useStairs(m.stairs);
-  updateHud(); netPos(); save(); checkEncounter();
+  updateHud(); netPos(); save();
+  // 아직 준비 중인 곳(예: 1층 바깥 문)에 들어서면 안내만 하고 한 칸 물러선다
+  var z = (G.soon || []).filter(function (s) { return inBox(s, P.map, P.x, P.y); })[0];
+  if (z) { held = []; return talk("", z.say || ["여기는 지금 준비 중이에요."], function () { P.x = P.fx; P.y = P.fy; P.dir = BACK[P.dir]; save(); }); }
+  checkEncounter();
 }
 function useStairs(sx) {
   held = []; busyUntil = performance.now() + 500;
