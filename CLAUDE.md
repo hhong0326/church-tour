@@ -44,4 +44,4 @@ python3 -m http.server 8000
 - 층 이동: `tryMove`(E 엘리베이터), `arrived`/`useStairs`(s 계단), `warp`
 - 투어 화면 띄우기: `openTour`, `message` 수신 (coupon 이면 교환권 `st.ticket`)
 - 함께하기: `netZone`(구역 안에서만 연결), `netConnect`/`netPos`/2초 재전송, `others`, 채팅 `#chat`(머리 위 말풍선, `chatMs`). 서버는 `server/worker.js`
-- 소리: `chipStart`/`chipPump`(bgm 을 사각파로), `blip`, `ding`, `fanfare`
+- 소리: `chipStart`/`chipPump`(bgm 을 사각파로), `chipSwap`(만남 화면 음악 `battleBgm` 으로 바꾸기), `blip`, `ding`, `fanfare`

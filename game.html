@@ -798,7 +798,7 @@ function startBattle(e, first) {
   function go() {
     $("cv").classList.remove("flash"); busyUntil = 0;
     $("bTag").textContent = e.tag || ""; $("bName").textContent = e.name;
-    $("battle").hidden = false; B.t0 = performance.now(); bHud();
+    $("battle").hidden = false; B.t0 = performance.now(); bHud(); chipSwap(BATTLE_BGM);
     talk("", [first ? (e.appear || "앗! " + encCall(e) + "가 튀어나왔다!") : encCall(e) + "와 다시 놀아요!"], function () {
       talk(e.name, first ? (e.intro || []) : [], battleMenu);
     });
@@ -822,7 +822,7 @@ function battleMenu() {
   items.push({ label: "다음에 놀자", pick: function () { talk(e.name, e.later || ["또 놀아요!"], closeBattle); } });
   openMenu("무엇을 할까요?", items);
 }
-function closeBattle() { $("battle").hidden = true; B = null; placeEncounters(); save(); busyUntil = performance.now() + 200; }
+function closeBattle() { $("battle").hidden = true; B = null; chipSwap(CHIP); placeEncounters(); save(); busyUntil = performance.now() + 200; }
 // 친해지기 한 칸. 다 차면 친구가 되고 선물을 준다
 function bondUp(ls) {
   var e = B.e, max = e.hearts || 3;
@@ -1197,7 +1197,7 @@ function parseTimed(str) {
     return [m[1] ? 12 * (+m[3] + 1) + SEMI[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0) : null, +m[4]];
   }).filter(Boolean);
 }
-var CHIP = ((T.bgm && T.bgm.songs) || []).map(function (x) {
+function chipSong(x) {
   var parts = (x.parts || []).map(parseTimed).filter(function (p) { return p.length; }), ev = [], len = 0;
   parts.forEach(function (p, pi) {
     var t = 0;
@@ -1205,14 +1205,17 @@ var CHIP = ((T.bgm && T.bgm.songs) || []).map(function (x) {
     len = Math.max(len, t);
   });
   ev.sort(function (a, b) { return a.t - b.t; });
-  return { spb: 60 / ((x.tempo || 90) * 1.12), ev: ev, len: len };
-}).filter(function (x) { return x.ev.length; });
-var chip = { on: false, gain: null, song: 0, i: 0, start: 0, timer: null, paused: false };
+  return { spb: 60 / ((x.tempo || 90) * 1.12), ev: ev, len: len, gap: x.gap == null ? 2 : x.gap };
+}
+var CHIP = ((T.bgm && T.bgm.songs) || []).map(chipSong).filter(function (x) { return x.ev.length; });
+// 만남 화면 음악 (game.battleBgm). 없으면 평소 음악을 그대로 둔다
+var BATTLE_BGM = G.battleBgm ? [chipSong(G.battleBgm)].filter(function (x) { return x.ev.length; }) : [];
+var chip = { list: CHIP, on: false, gain: null, song: 0, i: 0, start: 0, timer: null, paused: false };
 function chipPump() {
   if (!chip.on || !actx) return;
   var until = actx.currentTime + 1;
   for (var guard = 0; guard < 4; guard++) {
-    var sg = CHIP[chip.song];
+    var sg = chip.list[chip.song];
     while (chip.i < sg.ev.length) {
       var e = sg.ev[chip.i], when = chip.start + e.t * sg.spb;
       if (when > until) return;
@@ -1224,7 +1227,7 @@ function chipPump() {
       }
       chip.i++;
     }
-    chip.start += (sg.len + 2) * sg.spb; chip.song = (chip.song + 1) % CHIP.length; chip.i = 0;
+    chip.start += (sg.len + sg.gap) * sg.spb; chip.song = (chip.song + 1) % chip.list.length; chip.i = 0;
   }
 }
 function chipStart() {
@@ -1232,6 +1235,14 @@ function chipStart() {
   chip.on = true; chip.gain = a.createGain(); chip.gain.gain.value = 1; chip.gain.connect(out);
   chip.start = a.currentTime + 0.3; chip.i = 0;
   chipPump(); chip.timer = setInterval(chipPump, 250); soundBtn();
+}
+// 다른 곡 목록으로 바꾼다 (만남 화면 ↔ 평소). 음악을 꺼 둔 사람에게는 목록만 바꿔 둔다
+function chipSwap(list) {
+  if (!list.length || chip.list === list) return;
+  chip.list = list; chip.song = 0; chip.i = 0;
+  if (!chip.on || !actx) return;
+  var g = chip.gain; g.gain.setTargetAtTime(0.0001, actx.currentTime, 0.05); setTimeout(function () { g.disconnect(); }, 600);
+  chip.gain = actx.createGain(); chip.gain.connect(out); chip.start = actx.currentTime + 0.12; chipPump();
 }
 function chipStop() {
   if (!chip.on) return;
