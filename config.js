@@ -259,7 +259,7 @@ window.TOUR = {
   // areas : 구역 이름과 "사진으로 보기"에서 열 360도 공간.  quests : 화면 위 미션 (until: talk:사람, get:아이템, coupon, map:지도 …)
   // multi : 함께 접속한 사람이 보이는 곳. server 가 비어 있으면 혼자 하는 게임으로 동작합니다.
   game: {
-    series: "예임스토리",     // 전체 게임 이름 (첫 화면에 크게). 비우면 title 이 크게 나옵니다
+    series: "예임 GO",     // 전체 게임 이름 (첫 화면에 크게). 비우면 title 이 크게 나옵니다
     chapter: "1장",           // 이번 장 번호. series 아래 "1장 시온이의 성경책" 처럼 붙습니다
     title: "시온이의 성경책",
     subtitle: "예임교회에서 잃어버린 성경책을 찾아 주세요",
