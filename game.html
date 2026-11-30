@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>교회 탐험</title>
+<title>예임스토리 · 시온이의 성경책</title>
+<!-- 공유 미리보기 (카카오톡 등). 미리보기 수집기는 JS 를 실행하지 않아 config.js 로 뺄 수 없어 여기에 적습니다. og:image 는 전체 주소로. -->
+<meta name="description" content="예임교회 곳곳을 걸으며 잃어버린 성경책을 찾아 주세요. 친구도 만나고 악기도 쳐 봐요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="예임스토리 · 시온이의 성경책">
+<meta property="og:description" content="예임교회 곳곳을 걸으며 잃어버린 성경책을 찾아 주세요. 친구도 만나고 악기도 쳐 봐요.">
+<meta property="og:image" content="https://hhong0326.github.io/church-tour/photos/og-game.png">
+<meta property="og:url" content="https://hhong0326.github.io/church-tour/game.html">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -108,6 +116,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .card a.link { color: var(--muted); font-size: 14px; }
 #lookBtns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+#title .chap { margin: -4px 0 0; font-family: var(--font-display); font-size: 18px; color: var(--brass); }
 #title canvas { image-rendering: pixelated; width: 96px; height: 96px; margin: 0 auto; }
 #overlay { position: fixed; inset: 0; background: var(--ink); }
 #overlay iframe { width: 100%; height: 100%; border: 0; display: block; }
@@ -175,6 +184,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   <div class="card">
     <canvas id="titleArt" width="16" height="16"></canvas>
     <h1 id="tTitle"></h1>
+    <p class="chap" id="tChap" hidden></p>
     <p class="sub" id="tSub"></p>
     <div id="lookBtns" aria-label="내 모습 고르기">
       <button class="pill" id="styleBtn" type="button">머리 모양</button>
@@ -1267,8 +1277,11 @@ $("soundBtn").addEventListener("click", function () { if (chip.on) { chipStop();
 document.addEventListener("visibilitychange", function () { if (actx) { if (document.hidden) actx.suspend(); else actx.resume(); } });
 
 /* ---------- 시작 ---------- */
-document.title = (G.title || "교회 탐험") + (T.church && T.church.name ? " · " + T.church.name : "");
-$("tTitle").textContent = G.title || "교회 탐험"; $("tSub").textContent = G.subtitle || "";
+// series(전체 이름)가 있으면 크게 쓰고, 이번 장 이름은 그 아래 작게
+var chapName = [G.chapter, G.title].filter(Boolean).join(" ");
+document.title = G.series ? G.series + (G.title ? " · " + G.title : "") : (G.title || "교회 탐험") + (T.church && T.church.name ? " · " + T.church.name : "");
+$("tTitle").textContent = G.series || G.title || "교회 탐험"; $("tSub").textContent = G.subtitle || "";
+if (G.series && chapName) { $("tChap").textContent = chapName; $("tChap").hidden = false; }
 var saved = load();
 if (saved && saved.st) { st = saved.st; st.found = st.found || {}; st.counts = st.counts || {}; st.bond = st.bond || {}; }
 if (!st.look) st.look = { hair: HAIRS[0], shirt: SHIRTS[0] };
