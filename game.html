@@ -117,6 +117,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .card a.link { color: var(--muted); font-size: 14px; }
 #lookBtns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+/* 게임 이름(series)만 도트 글꼴 갈무리11 굵게 (SIL OFL, https://galmuri.quiple.dev). 못 받으면 바탕체로 */
+@font-face { font-family: Galmuri11; font-weight: 700; font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11-Bold.woff2") format("woff2"); }
+#title h1.logo { font-family: Galmuri11, var(--font-display); font-weight: 700; letter-spacing: 1px; line-height: 1.3; }
 #title .chap { margin: -4px 0 0; font-family: var(--font-display); font-size: 18px; color: var(--brass); }
 #title canvas { image-rendering: pixelated; width: 96px; height: 96px; margin: 0 auto; }
 #overlay { position: fixed; inset: 0; background: var(--ink); }
@@ -1282,6 +1286,7 @@ document.addEventListener("visibilitychange", function () { if (actx) { if (docu
 var chapName = [G.chapter, G.title].filter(Boolean).join(" ");
 document.title = G.series ? G.series + (G.title ? " · " + G.title : "") : (G.title || "교회 탐험") + (T.church && T.church.name ? " · " + T.church.name : "");
 $("tTitle").textContent = G.series || G.title || "교회 탐험"; $("tSub").textContent = G.subtitle || "";
+if (G.series) $("tTitle").classList.add("logo");
 if (G.series && chapName) { $("tChap").textContent = chapName; $("tChap").hidden = false; }
 var saved = load();
 if (saved && saved.st) { st = saved.st; st.found = st.found || {}; st.counts = st.counts || {}; st.bond = st.bond || {}; }

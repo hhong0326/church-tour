@@ -19,7 +19,7 @@
 ## 디자인 규약 (투어 화면 index.html. 도트 게임의 도트 그림은 예외)
 - 색: 배경 남색 `--ink`, 주 색 놋쇠 `--brass` 한 계열(`--brass-light`, `--brass-ink`), 글자 종이색 `--paper`. 색은 `:root` 변수로만 쓴다.
 - 카드, 테두리, 눌린 자리에 새 색을 만들지 않는다. 놋쇠를 옅게 겹친다(`--tint-1/2/3`, `--line`). 글자 위계는 불투명도 `--text-2/3/4`(70/45/30%).
-- 글꼴: 제목 고운바탕(`--font-display`), 본문 고운돋움(`--font-body`). 사용자가 바탕체를 좋아하니 하나로 합치지 않는다. 한국어는 `word-break: keep-all`, 제목 `text-wrap: balance`, 본문 `pretty`.
+- 글꼴: 제목 고운바탕(`--font-display`), 본문 고운돋움(`--font-body`). 사용자가 바탕체를 좋아하니 하나로 합치지 않는다. 도트 게임의 게임 이름(`series`)만 도트 글꼴 갈무리11 굵게(game.html `h1.logo`). 한국어는 `word-break: keep-all`, 제목 `text-wrap: balance`, 본문 `pretty`.
 - 크기: 간격 4/8/12/16/24/32/40/48/64px, 글자 12/14/16/20/24/32px. 누르는 곳은 48px 이상.
 - 아이콘: 이모지 대신 선 SVG(`ICON`). 닫기도 SVG.
 - 움직임: `--ease`(cubic-bezier(0.22,1,0.36,1)), 색 300ms, 위치 500ms. transform 과 opacity 만 움직이고 `prefers-reduced-motion` 이면 끈다.
