@@ -16,15 +16,29 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
+/* 디자인 규약 (CLAUDE.md "디자인 규약")
+   색: 배경 남색(--ink) 하나, 주 색 놋쇠(--brass) 한 계열, 글자 종이색(--paper) 하나.
+       카드, 테두리, 눌린 자리는 새 색을 만들지 않고 놋쇠를 옅게(--tint-*) 겹친다. 글자 위계는 불투명도(100/70/45/30).
+   크기: 간격은 4/8/12/16/24/32/40/48/64px, 글자는 12/14/16/20/24/32px 만. 누르는 곳은 48px 이상.
+   움직임: --ease, 색 300ms, 위치 500ms, transform 과 opacity 만 움직인다. 그림자 대신 놋쇠 빛(--glow). */
 :root {
-  /* 사진이 주인공. UI는 사진 위에 얹는 짙은 남색 유리판 + 놋쇠색 포인트 하나. */
   --ink: #101a24;
-  --panel: rgba(16, 26, 36, .82);
-  --line: rgba(246, 240, 228, .18);
   --paper: #f6f0e4;
-  --muted: #b9c0c6;
   --brass: #e0ad4e;
+  --brass-light: #f3dca4;
   --brass-ink: #2a1c05;
+  --panel: rgb(16 26 36 / .82);
+  --veil: rgb(16 26 36 / .6);
+  --text-2: rgb(246 240 228 / .7);
+  --text-3: rgb(246 240 228 / .45);
+  --text-4: rgb(246 240 228 / .3);
+  --muted: var(--text-2);
+  --line: rgb(224 173 78 / .24);
+  --tint-1: rgb(224 173 78 / .06);
+  --tint-2: rgb(224 173 78 / .12);
+  --tint-3: rgb(224 173 78 / .3);
+  --glow: 0 0 12px rgb(224 173 78 / .4);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --font-display: "Gowun Batang", "Nanum Myeongjo", serif;
   --font-body: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   color-scheme: dark;
@@ -35,144 +49,165 @@ html, body { height: 100%; margin: 0; }
 body {
   background: var(--ink); color: var(--paper);
   font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+  word-break: keep-all; overflow-wrap: break-word;
   overflow: hidden; -webkit-tap-highlight-color: transparent;
 }
-button { font: inherit; color: inherit; cursor: pointer; }
-:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+h1, h2 { text-wrap: balance; }
+p { text-wrap: pretty; }
+button { font: inherit; color: inherit; cursor: pointer;
+  transition: transform 300ms var(--ease), opacity 300ms var(--ease), background-color 300ms var(--ease), border-color 300ms var(--ease), color 300ms var(--ease); }
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; box-shadow: var(--glow); }
+/* 눌림, 올려놓기. 악기 건반과 패드는 .down 으로 따로 보인다 */
+.pill:active, .big:active, .x:active, #menu button:active { transform: scale(.96); }
+.spot:active i { transform: scale(.92); }
+@media (hover: hover) {
+  .pill:hover, .x:hover, #menu button:hover, .pad:hover { border-color: var(--brass); }
+  .pill:not(.on):hover, .x:hover, #menu button:hover { background-color: var(--tint-2); }
+  .primary:hover, .pill.on:hover { box-shadow: var(--glow); }
+  .spot:hover i { box-shadow: var(--glow); }
+}
 
 #stage { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; }
-#view { width: 100%; height: 100%; display: block; cursor: grab; transition: opacity .25s; }
+#view { width: 100%; height: 100%; display: block; cursor: grab; transition: opacity 300ms var(--ease); }
 #view.dragging { cursor: grabbing; }
 #view.fade { opacity: 0; }
-#loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 10px;
-  background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 10px 18px; font-size: 15px; }
+#loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 8px;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-size: 14px; }
 #loading i { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--brass); animation: spin .8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 #spots { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 
 .spot {
   position: absolute; left: 0; top: 0; pointer-events: auto;
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
-  background: none; border: 0; padding: 0; width: 120px; margin: -26px 0 0 -60px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  background: none; border: 0; padding: 0; width: 120px; margin: -24px 0 0 -60px;
+  transition: none;
 }
 .spot i {
-  width: 52px; height: 52px; border-radius: 50%;
+  position: relative; width: 48px; height: 48px; border-radius: 50%;
   display: grid; place-items: center;
   background: var(--panel); border: 1.5px solid var(--paper);
-  box-shadow: 0 4px 18px rgba(0,0,0,.45);
-  animation: pulse 2.4s ease-out infinite;
+  transition: transform 300ms var(--ease);
 }
+/* 퍼지는 고리: 크기와 투명도만 움직인다 */
+.spot i::after { content: ""; position: absolute; inset: -1.5px; border-radius: 50%; border: 2px solid var(--paper);
+  animation: pulse 2.4s var(--ease) infinite; pointer-events: none; }
 .spot.act i { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); }
-.spot svg { width: 26px; height: 26px; }
+.spot.act i::after { border-color: var(--brass); }
+.spot svg { width: 24px; height: 24px; }
 .spot span {
-  background: var(--panel); border-radius: 999px; padding: 3px 12px;
+  background: var(--panel); border-radius: 999px; padding: 4px 12px;
   font-size: 14px; white-space: nowrap;
 }
-@keyframes pulse {
-  0% { box-shadow: 0 4px 18px rgba(0,0,0,.45), 0 0 0 0 rgba(246,240,228,.5); }
-  100% { box-shadow: 0 4px 18px rgba(0,0,0,.45), 0 0 0 16px rgba(246,240,228,0); }
-}
+@keyframes pulse { from { transform: scale(1); opacity: .6; } to { transform: scale(1.6); opacity: 0; } }
 
 .bar {
   position: fixed; left: 0; right: 0; display: flex; align-items: center; gap: 12px;
   padding: 12px 16px; pointer-events: none;
 }
 .bar > * { pointer-events: auto; }
-#top { top: 0; justify-content: space-between; background: linear-gradient(rgba(16,26,36,.7), transparent); }
+/* 위아래 옅은 그늘: 밝은 사진 위에서도 글자가 읽히게 (배경색과 같은 남색) */
+#top { top: 0; justify-content: space-between; background: linear-gradient(rgb(16 26 36 / .7), transparent); }
 #tools { display: flex; gap: 8px; align-items: center; }
-.icon { width: 42px; height: 42px; padding: 0; display: grid; place-items: center; }
+.icon { width: 48px; height: 48px; padding: 0; display: grid; place-items: center; }
 .icon svg { width: 20px; height: 20px; }
 #where { min-width: 0; }
-#where small { display: block; color: var(--muted); font-size: 13px; }
-#where b { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
+#where small { display: block; color: var(--text-2); font-size: 12px; }
+#where b { font-family: var(--font-display); font-size: 24px; font-weight: 700; }
 .pill {
   border: 1px solid var(--line); background: var(--panel); border-radius: 999px;
-  padding: 8px 16px; white-space: nowrap;
+  min-height: 48px; padding: 8px 16px; white-space: nowrap;
 }
 .pill.on, .primary { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); font-weight: 700; }
 #bottom { bottom: 0; flex-direction: column; align-items: stretch; gap: 8px;
-  background: linear-gradient(transparent, rgba(16,26,36,.75)); padding-bottom: 16px; }
-#hint { text-align: center; color: var(--muted); font-size: 14px; margin: 0; transition: opacity .4s; }
+  background: linear-gradient(transparent, rgb(16 26 36 / .75)); padding-bottom: 16px; }
+#hint { text-align: center; color: var(--text-2); font-size: 14px; margin: 0; transition: opacity 300ms var(--ease); }
 #rooms { display: flex; gap: 8px; overflow-x: auto; justify-content: safe center; scrollbar-width: none; }
 #rooms::-webkit-scrollbar { display: none; }
 
 .veil {
-  position: fixed; inset: 0; background: rgba(8, 13, 19, .6);
+  position: fixed; inset: 0; background: var(--veil);
   display: flex; align-items: flex-end; justify-content: center; padding: 16px;
 }
 .veil[hidden] { display: none; }
 .sheet {
   width: min(560px, 100%); max-height: 100%; overflow: auto;
-  background: var(--ink); border: 1px solid var(--line); border-radius: 18px;
-  padding: 20px; display: flex; flex-direction: column; gap: 14px;
-  box-shadow: 0 20px 60px rgba(0,0,0,.6);
+  background: var(--ink); border: 1px solid var(--line); border-radius: 16px;
+  padding: 24px; display: flex; flex-direction: column; gap: 16px;
 }
 .sheet header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
-.sheet h2 { margin: 0; font-family: var(--font-display); font-size: 24px; text-wrap: balance; }
+.sheet h2 { margin: 0; font-family: var(--font-display); font-size: 24px; }
 .sheet p { margin: 0; white-space: pre-line; }
-.sheet .sub { color: var(--muted); }
-.x { border: 1px solid var(--line); background: none; border-radius: 50%; width: 40px; height: 40px; flex: none; font-size: 20px; line-height: 1; }
-.big { border: 0; border-radius: 12px; padding: 14px; font-size: 17px; }
+.sheet .sub { color: var(--text-2); }
+.x { border: 1px solid var(--line); background: none; border-radius: 50%; width: 48px; height: 48px; flex: none; padding: 0; display: grid; place-items: center; }
+.x svg { width: 20px; height: 20px; }
+.big { border: 0; border-radius: 12px; padding: 16px; font-size: 16px; }
 ul.plain { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
 
-#intro { align-items: center; background: rgba(8, 13, 19, .45); }
-#intro .sheet { text-align: center; padding: 28px 22px; }
-#intro h1 { margin: 0; font-family: var(--font-display); font-size: clamp(30px, 8vw, 44px); line-height: 1.2; text-wrap: balance; }
-#intro .invite { border-top: 1px solid var(--line); padding-top: 14px; color: var(--muted); }
+#intro { align-items: center; background: rgb(16 26 36 / .45); }
+#intro .sheet { text-align: center; padding: 32px 24px; }
+#intro h1 { margin: 0; font-family: var(--font-display); font-size: clamp(32px, 8vw, 48px); line-height: 1.2; }
+#intro .invite { border-top: 1px solid var(--line); padding-top: 16px; color: var(--text-2); }
 #intro .invite b { color: var(--brass); display: block; }
 
-/* 피아노 */
-#keys { position: relative; height: 180px; display: flex; gap: 3px; touch-action: none; user-select: none; -webkit-user-select: none; }
-.wk { flex: 1; background: var(--paper); border: 0; border-radius: 0 0 8px 8px; color: #7b7466;
-  display: flex; align-items: flex-end; justify-content: center; padding: 0 0 8px; font-size: 13px; }
+/* 피아노 (건반은 악기 모양 그대로: 흰 건반은 종이색, 검은 건반은 남색) */
+#keys { position: relative; height: 180px; display: flex; gap: 4px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.wk { flex: 1; background: var(--paper); border: 0; border-radius: 0 0 8px 8px; color: rgb(42 28 5 / .45);
+  display: flex; align-items: flex-end; justify-content: center; padding: 0 0 8px; font-size: 12px; transition: none; }
 .wk.down { background: var(--brass); color: var(--brass-ink); }
 .bk { position: absolute; top: 0; width: 6.4%; height: 60%; margin-left: -3.2%;
-  background: #0a0f15; border: 1px solid #3a4651; border-top: 0; border-radius: 0 0 6px 6px; }
-.bk.down { background: #8a6420; }
-.wk.next { background: #ffe9b8; box-shadow: inset 0 -14px 0 var(--brass); color: var(--brass-ink); font-weight: 700; }
-.bk.next { background: #c08f2e; }
+  background: var(--ink); border: 1px solid rgb(246 240 228 / .18); border-top: 0; border-radius: 0 0 4px 4px; transition: none; }
+.bk.down { background: var(--brass); }
+.wk.next { background: var(--brass-light); box-shadow: inset 0 -16px 0 var(--brass); color: var(--brass-ink); font-weight: 700; }
+.bk.next { background: rgb(224 173 78 / .7); }
 .wk.next.down { background: var(--brass); }
 
 /* 드럼, 줄 악기 */
-#instImg, .photo { width: 100%; height: 130px; object-fit: cover; border-radius: 12px; }
+#instImg, .photo { width: 100%; height: 128px; object-fit: cover; border-radius: 12px; }
 .pads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; touch-action: none; }
-.pad { aspect-ratio: 1.25; border: 1px solid var(--line); background: rgba(246,240,228,.07); border-radius: 14px; font-size: 15px; padding: 4px; touch-action: none; }
+.pad { position: relative; aspect-ratio: 1.25; border: 1px solid var(--line); background: var(--tint-1); border-radius: 12px; font-size: 16px; padding: 4px; touch-action: none; transition: none; }
 .pad.down { background: var(--brass); color: var(--brass-ink); }
-/* 따라 치기: 다음에 칠 코드, 패드, 줄 */
-.pill.next, .pad.next { border-color: var(--brass); box-shadow: 0 0 0 3px var(--brass); animation: glow .9s ease-in-out infinite alternate; }
-.pad.next { background: rgba(224, 173, 78, .3); font-weight: 700; }
+/* 따라 치기: 다음에 칠 코드, 패드, 줄. 테두리 고리가 깜빡인다(투명도만) */
+.pill.next, .pad.next { position: relative; border-color: var(--brass); box-shadow: var(--glow); }
+.pill.next::after, .pad.next::after { content: ""; position: absolute; inset: -4px; border-radius: inherit; border: 2px solid var(--brass);
+  animation: blink .9s var(--ease) infinite alternate; pointer-events: none; }
+@keyframes blink { from { opacity: 1; } to { opacity: .3; } }
+.pad.next { background: var(--tint-3); font-weight: 700; }
 .pad.next.down { background: var(--brass); }
-.str.next { background: linear-gradient(#ffe9b8, var(--brass)); box-shadow: 0 0 12px var(--brass); }
-@keyframes glow { from { box-shadow: 0 0 0 2px var(--brass); } to { box-shadow: 0 0 0 5px rgba(224, 173, 78, .55); } }
+.str.next { background: linear-gradient(var(--brass-light), var(--brass)); box-shadow: var(--glow); }
 .chords { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-.chords .pill { min-width: 52px; }
-.strings { position: relative; height: 190px; border-radius: 12px; touch-action: none; user-select: none; -webkit-user-select: none;
+.chords .pill { min-width: 48px; }
+/* 줄 악기 지판: 나무 결과 쇠줄은 악기 모양이라 그라데이션을 둔다 */
+.strings { position: relative; height: 192px; border-radius: 12px; touch-action: none; user-select: none; -webkit-user-select: none;
   background: linear-gradient(90deg, #3a2a1a, #54391f 50%, #3a2a1a); border: 1px solid var(--line); cursor: pointer; }
-.str { position: absolute; left: 0; right: 0; background: linear-gradient(#f3dca4, #9a7a3a); transform: translateY(-50%); pointer-events: none; }
+.str { position: absolute; left: 0; right: 0; background: linear-gradient(var(--brass-light), #9a7a3a); transform: translateY(-50%); pointer-events: none; }
 .str.hit { animation: twang .35s ease-out; }
 @keyframes twang { 0% { transform: translateY(calc(-50% + 4px)); } 30% { transform: translateY(calc(-50% - 3px)); } 60% { transform: translateY(calc(-50% + 2px)); } 100% { transform: translateY(-50%); } }
 
 /* 카페 */
 #menu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-#menu button { border: 1px solid var(--line); background: rgba(246,240,228,.06); border-radius: 12px; padding: 16px 8px; font-size: 17px; }
-#brew { height: 8px; border-radius: 4px; background: rgba(246,240,228,.12); overflow: hidden; }
-#brew div { height: 100%; width: 0; background: var(--brass); transition: width 1.3s linear; }
-#coupon { background: var(--paper); color: #2b2418; border-radius: 14px; padding: 20px; text-align: center;
-  border: 2px dashed #b89a5e; display: flex; flex-direction: column; gap: 6px; }
-#coupon small { color: #7b6a48; }
-#coupon b { font-family: var(--font-display); font-size: 28px; }
+#menu button { border: 1px solid var(--line); background: var(--tint-1); border-radius: 12px; padding: 16px 8px; font-size: 16px; }
+#brew { height: 8px; border-radius: 4px; background: var(--tint-2); overflow: hidden; }
+#brew div { height: 100%; background: var(--brass); transform: scaleX(0); transform-origin: left; transition: transform 1.3s linear; }
+/* 교환권: 종이 쿠폰 모양 */
+#coupon { background: var(--paper); color: var(--brass-ink); border-radius: 12px; padding: 24px; text-align: center;
+  border: 2px dashed var(--brass); display: flex; flex-direction: column; gap: 8px; }
+#coupon small { color: rgb(42 28 5 / .7); }
+#coupon b { font-family: var(--font-display); font-size: 32px; }
 
 /* 좌표 찾기 모드 */
 #edit { position: fixed; left: 16px; right: 16px; bottom: 96px; margin: auto; width: fit-content; max-width: calc(100% - 32px);
-  background: var(--panel); border: 1px solid var(--brass); border-radius: 12px; padding: 10px 14px;
-  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-variant-numeric: tabular-nums; }
+  background: var(--panel); border: 1px solid var(--brass); border-radius: 12px; padding: 8px 16px;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; font-variant-numeric: tabular-nums; }
 #edit[hidden] { display: none; }
-#edit code { font-size: 15px; }
-#pin { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--brass); border: 2px solid #fff; pointer-events: none; }
+#edit code { font-size: 14px; }
+#pin { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--brass); border: 2px solid var(--paper); pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .spot i, .str.hit, .pill.next, .pad.next { animation: none; }
-  #view, #brew div { transition: none; }
+  .spot i::after, .str.hit, .pill.next::after, .pad.next::after { animation: none; }
+  .spot i::after { opacity: 0; }
+  #view, #brew div, #hint, button, .spot i { transition: none; }
+  .pill:active, .big:active, .x:active, #menu button:active, .spot:active i { transform: none; }
   #loading i { animation: none; }
 }
 </style>
@@ -216,7 +251,7 @@ ul.plain { margin: 0; padding: 0; list-style: none; display: flex; flex-directio
 <!-- 안내 / 초대장 -->
 <div class="veil" id="infoV" hidden>
   <div class="sheet" role="dialog" aria-labelledby="infoT">
-    <header><h2 id="infoT"></h2><button class="x" type="button" data-close aria-label="닫기">×</button></header>
+    <header><h2 id="infoT"></h2><button class="x" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" fill="none"/></svg></button></header>
     <div id="infoB"></div>
   </div>
 </div>
@@ -224,7 +259,7 @@ ul.plain { margin: 0; padding: 0; list-style: none; display: flex; flex-directio
 <!-- 악기 -->
 <div class="veil" id="instV" hidden>
   <div class="sheet" role="dialog" aria-labelledby="instT">
-    <header><h2 id="instT"></h2><button class="x" type="button" data-close aria-label="닫기">×</button></header>
+    <header><h2 id="instT"></h2><button class="x" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" fill="none"/></svg></button></header>
     <img id="instImg" alt="" hidden>
     <p class="sub" id="instHelp"></p>
     <div id="instBody"></div>
@@ -234,7 +269,7 @@ ul.plain { margin: 0; padding: 0; list-style: none; display: flex; flex-directio
 <!-- 카페 -->
 <div class="veil" id="cafeV" hidden>
   <div class="sheet" role="dialog" aria-labelledby="cafeT">
-    <header><h2 id="cafeT"></h2><button class="x" type="button" data-close aria-label="닫기">×</button></header>
+    <header><h2 id="cafeT"></h2><button class="x" type="button" data-close aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" fill="none"/></svg></button></header>
     <img id="cafeImg" class="photo" alt="" hidden>
     <p class="sub" id="cafeIntro"></p>
     <div id="menu"></div>
@@ -1140,14 +1175,14 @@ function openCafe() {
 function resetCafe() {
   $("menu").hidden = false; $("cafeIntro").hidden = false;
   $("brewing").hidden = true; $("coupon").hidden = true; $("again").hidden = true;
-  $("brew").firstElementChild.style.width = "0";
+  $("brew").firstElementChild.style.transform = "scaleX(0)";
 }
 (C.menu || []).forEach(function (name) {
   var b = document.createElement("button"); b.type = "button"; b.textContent = name;
   b.addEventListener("click", function () {
     $("menu").hidden = true; $("cafeIntro").hidden = true; $("brewing").hidden = false;
     $("brewText").textContent = name + " 준비하는 중";
-    requestAnimationFrame(function () { requestAnimationFrame(function () { $("brew").firstElementChild.style.width = "100%"; }); });
+    requestAnimationFrame(function () { requestAnimationFrame(function () { $("brew").firstElementChild.style.transform = "scaleX(1)"; }); });
     setTimeout(function () {
       $("brewing").hidden = true; $("coupon").hidden = false; $("again").hidden = false;
       $("cpTitle").textContent = C.couponTitle || ""; $("cpDrink").textContent = name; notify("coupon", name);
