@@ -256,7 +256,7 @@ window.TOUR = {
   //            invite: true 면 미션을 다 했을 때 초대장
   //   inst : 악기 (id 는 instruments 의 이름).   cafe : 카페 카운터.   sign : 안내판 (say)
   // finds : 살펴보면 아이템이 나오는 칸.  look : 아무것도 없는 칸을 살펴봤을 때 문구 (지도 글자별)
-  // areas : 구역 이름과 "사진으로 보기"에서 열 360도 공간.  quests : 화면 위 미션 (until: talk:사람, get:아이템, coupon, map:지도 …)
+  // areas : 구역 이름과 "사진 보기"에서 열 360도 공간.  quests : 화면 위 미션 (until: talk:사람, get:아이템, coupon, map:지도 …)
   // multi : 함께 접속한 사람이 보이는 곳. server 가 비어 있으면 혼자 하는 게임으로 동작합니다.
   game: {
     series: "예임 GO",     // 전체 게임 이름 (첫 화면에 크게). 비우면 title 이 크게 나옵니다
