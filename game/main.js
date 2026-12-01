@@ -16,12 +16,13 @@ function showChapter(ch) {
   document.title = G.series ? G.series + (G.title ? " · " + G.title : "") : (G.title || "교회 탐험") + (T.church && T.church.name ? " · " + T.church.name : "");
   $("tTitle").textContent = G.series || G.title || "교회 탐험"; $("tSub").textContent = G.subtitle || "";
   $("tTitle").classList.toggle("logo", !!G.series);
-  $("tChap").textContent = chapName; $("tChap").hidden = !(G.series && chapName);
+  $("tChap").textContent = chapName; $("tChap").hidden = !(G.series && chapName) || CHAPTERS.length > 1;   // 장이 여럿이면 아래 장 목록이 이름을 보여 준다
   var cont = saved && saved.st && (saved.st.q > 0 || saved.st.items.length);
   $("startBtn").textContent = cont ? "이어서 하기" : "시작하기"; $("newBtn").hidden = !cont;
   Array.prototype.forEach.call($("chapBtns").children, function (b) {
     var c = chapterById(b.dataset.id), on = c === ch, ok = chapterDone(c);
-    b.textContent = (c.chapter || c.title || c.id) + (ok ? " ✓" : "");
+    b.textContent = "";
+    [["b", c.chapter || ""], ["span", c.title || c.id], ["i", ok ? "✓" : ""]].forEach(function (x) { var e = document.createElement(x[0]); e.textContent = x[1]; b.appendChild(e); });
     b.setAttribute("aria-label", [c.chapter, c.title].filter(Boolean).join(" ") + (ok ? ", 다 했어요" : ""));
     b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
   });
@@ -30,12 +31,17 @@ function showChapter(ch) {
 // 장이 여럿이면 장 버튼 (다 한 장은 ✓)
 if (CHAPTERS.length > 1) {
   CHAPTERS.forEach(function (ch) {
-    var b = document.createElement("button"); b.type = "button"; b.className = "pill"; b.dataset.id = ch.id;
+    var b = document.createElement("button"); b.type = "button"; b.dataset.id = ch.id;
     b.addEventListener("click", function () { if (CH !== ch) { blip(); showChapter(ch); } });
     $("chapBtns").appendChild(b);
   });
   $("chapBtns").hidden = false;
 }
+// 내 모습 바꾸기: 평소에는 접어 두고, 누르면 꾸미기 버튼이 펼쳐진다
+$("lookToggle").addEventListener("click", function () {
+  var open = $("lookBtns").hidden; $("lookBtns").hidden = !open;
+  this.setAttribute("aria-expanded", open); this.textContent = open ? "모습 바꾸기 닫기" : "내 모습 바꾸기"; blip();
+});
 function drawTitleArt() { var art = $("titleArt").getContext("2d"); art.clearRect(0, 0, 16, 16); art.drawImage(personImg(st.look, "down", 0), 0, 0); }
 // 내 모습 고르기: 머리 모양, 머리 색, 옷 색, 바지/치마를 하나씩 돌려 가며 바꾼다. 모든 장이 같은 모습
 function nextOf(list, v) { return list[(Math.max(0, list.indexOf(v)) + 1) % list.length]; }
@@ -59,6 +65,7 @@ $("startBtn").addEventListener("click", function () { begin(false); });
 $("newBtn").addEventListener("click", function () { begin(true); });
 showChapter(CH);
 soundBtn(); resize();
+ready = true;
 requestAnimationFrame(frame);
 if (/(^#|&)debug(&|$)/.test(location.hash)) window.GAME = { P: P, personImg: personImg, st: function () { return st; }, busy: busy, others: function () { return others; }, net: net,
   talk: talk, elevatorMenu: elevatorMenu, openBag: openBag, startBattle: startBattle, encById: encById, warp: warp, showInvite: showInvite, toast: toast,

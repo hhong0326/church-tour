@@ -55,7 +55,8 @@ function tick() {
 }
 function frame() { tick(); requestAnimationFrame(frame); }
 // 화면 갱신이 멈추거나 느려지는 브라우저(일부 인앱 브라우저 등)에서도 걸음이 멈추지 않도록 시간으로 한 번 더 돌린다
-setInterval(function () { if (performance.now() - last > 120) tick(); }, 60);
+var ready = false;   // 모든 파일을 불러온 뒤(main.js 끝)에야 돌린다
+setInterval(function () { if (ready && performance.now() - last > 120) tick(); }, 60);
 
 /* ---------- 살펴보기 (A) ---------- */
 function interact() {
@@ -284,11 +285,6 @@ function openBag() {
   st.items.forEach(function (id) { var it = ITEMS[id] || { name: id, desc: "" }; row(it.name + (it.total ? " " + (st.counts[id] || 0) + "/" + it.total : ""), it.desc || "", function () {}, id); });
   if (st.ticket) row("음료 교환권 · " + st.ticket.drink, "눌러서 보기. 카페에서 이 화면을 보여주세요", function () { b.hidden = true; showTicket(); }, "ticket");
   if (!st.items.length && !st.ticket) { var p = document.createElement("p"); p.textContent = "아직 아무것도 없어요."; b.appendChild(p); }
-  // 장이 여럿이면 첫 화면으로 돌아가 다른 장을 고를 수 있다 (진행은 저장됨)
-  if (CHAPTERS.length > 1) {
-    var back = document.createElement("button"); back.type = "button"; back.className = "pill alt"; back.textContent = "다른 장 고르기";
-    back.addEventListener("click", function () { b.hidden = true; toTitle(); }); b.appendChild(back);
-  }
   var c = document.createElement("button"); c.type = "button"; c.className = "pill"; c.textContent = "닫기";
   c.addEventListener("click", function () { b.hidden = true; busyUntil = performance.now() + 150; }); b.appendChild(c);
   b.hidden = false;
@@ -300,10 +296,15 @@ function sceneHere() { var a = areaAt(maps[P.map], P.x, P.y); return a && a.scen
 function updateHud() {
   var m = maps[P.map], a = areaAt(m, P.x, P.y);
   $("area").textContent = a ? a.name : m.name;
+  // 장이 여럿이면 교회 이름 자리에 지금 장 이름 (누르면 장 고르기)
+  var many = CHAPTERS.length > 1, cn = [G.chapter, G.title].filter(Boolean).join(" ");
+  $("church").textContent = many && cn ? cn + " ▾" : (T.church && T.church.name) || "";
+  $("place").classList.toggle("chap", many);
+  $("place").setAttribute("aria-label", many ? cn + ", " + $("area").textContent + ". 누르면 다른 장을 고릅니다" : $("area").textContent);
   $("photoBtn").hidden = !(a && a.scene && T.scenes && T.scenes[a.scene]);
   netZone();
 }
-$("church").textContent = (T.church && T.church.name) || "";
+$("place").addEventListener("click", function () { if (CHAPTERS.length > 1 && !busy()) toTitle(); });
 $("photoBtn").addEventListener("click", function () { var s = sceneHere(); if (s) openTour({ scene: s }); });
 
 /* ---------- 360도 사진, 악기, 카페는 투어 화면(index.html)을 그대로 띄운다 ---------- */
