@@ -174,6 +174,7 @@ config.js      교회별 설정 (공간, 표시, 악기, 곡, 카페, 초대장,
 game.html      도트 게임 화면 틀, game/ 게임 코드, chapters/ 장마다 사람·대사·미션
 server/        함께하기 서버 (Cloudflare Worker)
 docs/adr/      결정 기록 (왜 이렇게 했는지, 미뤄 둔 일)
+docs/story/    장마다 이야기 기획 노트 (바뀐 과정, 배운 것)
 photos/        공간 사진, 악기 사진, 캐릭터
 README.md      다른 교회를 위한 사용법
 PLAN.md        이 문서
