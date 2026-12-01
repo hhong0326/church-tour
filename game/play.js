@@ -1,0 +1,306 @@
+// 예임 GO · 걷기, 살펴보기, 대화, 엘리베이터, 카페, 미션, 가방, 위쪽 표시, 투어 띄우기, 초대장
+// game.html 이 game/ 의 파일을 차례로 불러옵니다. 파일끼리는 전역 변수와 함수로 이어집니다
+"use strict";
+
+/* ---------- 움직이기 ---------- */
+var held = [], last = 0, busyUntil = 0;
+function busy() {
+  return !$("dialog").hidden || !$("menu").hidden || !$("bag").hidden || !$("overlay").hidden || !$("inviteV").hidden ||
+    !$("title").hidden || !$("battle").hidden || !$("chat").hidden || performance.now() < busyUntil;
+}
+function tryMove(d) {
+  P.dir = d;
+  var m = maps[P.map], nx = P.x + DX[d], ny = P.y + DY[d];
+  if (walkable(m, nx, ny)) { P.fx = P.x; P.fy = P.y; P.x = nx; P.y = ny; P.moving = true; P.t = 0; P.step ^= 1; return; }
+  if (tileAt(m, nx, ny) === "E") { held = []; elevatorMenu(); return; }
+  bumpSound();
+}
+function arrived() {
+  var m = maps[P.map];
+  var stp = tileAt(m, P.x, P.y) === "s" && stairsAt(m, P.x, P.y);
+  if (stp && maps[stp.sx.to]) return useStairs(stp.sx);
+  updateHud(); netPos(); save();
+  // 아직 준비 중인 곳(예: 1층 바깥 문)에 들어서면 안내만 하고 한 칸 물러선다
+  var z = (G.soon || []).filter(function (s) { return inBox(s, P.map, P.x, P.y); })[0];
+  if (z) { held = []; return talk("", z.say || ["여기는 지금 준비 중이에요."], function () { P.x = P.fx; P.y = P.fy; P.dir = BACK[P.dir]; save(); }); }
+  checkEncounter();
+}
+function useStairs(sx) {
+  held = []; busyUntil = performance.now() + 500;
+  $("cv").classList.add("fade"); stepsSound();
+  setTimeout(function () {
+    warp(sx.to, sx.x, sx.y, sx.dir || "down");
+    $("cv").classList.remove("fade");
+    if (sx.label) toast(sx.label);
+  }, reduce ? 0 : 350);
+}
+function warp(map, x, y, dir) {
+  P.map = map; P.x = x; P.y = y; P.dir = dir; P.moving = false;
+  updateHud(); netPos(); save(); emit("map:" + map);
+}
+function tick() {
+  var now = performance.now(), dt = Math.min(250, now - (last || now)); last = now;
+  if (P.moving) {
+    P.t += dt / STEP_MS;
+    if (P.t >= 1) { P.moving = false; P.t = 0; arrived(); }
+  }
+  if (!P.moving && held.length && !busy()) tryMove(held[held.length - 1]);
+  // 다른 사람 위치는 받은 곳으로 부드럽게 따라간다
+  Object.keys(others).forEach(function (id) {
+    var o = others[id], sp = dt / STEP_MS;
+    o.dx += Math.max(-sp, Math.min(sp, o.x - o.dx)); o.dy += Math.max(-sp, Math.min(sp, o.y - o.dy));
+  });
+  draw();
+  if (B) bDraw();
+}
+function frame() { tick(); requestAnimationFrame(frame); }
+// 화면 갱신이 멈추거나 느려지는 브라우저(일부 인앱 브라우저 등)에서도 걸음이 멈추지 않도록 시간으로 한 번 더 돌린다
+setInterval(function () { if (performance.now() - last > 120) tick(); }, 60);
+
+/* ---------- 살펴보기 (A) ---------- */
+function interact() {
+  if (!$("dialog").hidden) return advance();
+  if (!$("menu").hidden) return menuPick();
+  if (!$("bag").hidden) { $("bag").hidden = true; return; }
+  if (B && !$("battle").hidden) return battleA();
+  if (busy() || P.moving) return;
+  var fx = P.x + DX[P.dir], fy = P.y + DY[P.dir], m = maps[P.map], o = objAt(m, fx, fy), ch = tileAt(m, fx, fy);
+  if (ch === "E") return elevatorMenu();
+  if (o) { blip(); return useObject(o); }
+  // 숨겨진 물건 찾기
+  var f = (G.finds || []).filter(function (f) { return f.map === P.map && f.x === fx && f.y === fy; })[0];
+  var many = f && (ITEMS[f.item] || {}).total;
+  if (f && !st.found[findKey(f)] && (many || (!has(f.item) && !st.ev["get:" + f.item]))) {
+    blip();
+    return talk("", f.say || ["무언가를 찾았어요!"], function () {
+      st.found[findKey(f)] = true; addItem(f.item);
+      var it = ITEMS[f.item] || {}, n = st.counts[f.item] || 0;
+      if (many) toast(n >= it.total ? (it.doneText || it.name + " 을(를) 모두 모았어요!") : it.name + " " + n + "/" + it.total, f.item);
+      else toast(it.name + " 을(를) 얻었어요!", f.item);
+      fanfare(); save();
+    });
+  }
+  if (G.look && G.look[ch]) { blip(); talk("", [hintFor(fx, fy) || G.look[ch]], null); }
+}
+// 지금 찾아야 하는 물건이 이 층에 있으면, 살펴본 곳이 얼마나 가까운지 알려 준다 (finds 의 hint: [먼 곳, 가까운 곳, 바로 옆])
+function hintFor(x, y) {
+  var q = QUESTS[st.q]; if (!q) return "";
+  var f = (G.finds || []).filter(function (f) { return f.hint && f.map === P.map && q.until === "get:" + f.item && !st.found[findKey(f)]; })[0];
+  if (!f) return "";
+  var d = Math.abs(f.x - x) + Math.abs(f.y - y);
+  // {dir}: 물건이 살펴본 곳보다 위(무대 쪽)면 "앞", 아래면 "뒤", 같은 줄이면 "옆"
+  var dir = f.y < y ? "앞" : f.y > y ? "뒤" : "옆";
+  return (f.hint[d <= 2 ? 2 : d <= 5 ? 1 : 0] || "").replace(/\{dir\}/g, dir);
+}
+function useObject(o) {
+  if (o.type === "person") {
+    o.dir = BACK[P.dir];
+    var en = o.battle && encById(o.battle);
+    if (en && !st.ev["friend:" + en.id]) return talk(o.name || "", en.again || ["또 놀아 줄 거예요?"], function () { startBattle(en, false); });
+    var done = st.q >= QUESTS.length, gv = o.give;
+    if (gv && !st.given[o.id] && has(gv.need)) {
+      return talk(o.name || "", o.sayGive || ["고마워요!"], function () {
+        dropItem(gv.need); st.given[o.id] = true;
+        if (gv.get) { addItem(gv.get); toast((ITEMS[gv.get] || {}).name + " 을(를) 받았어요!", gv.get); fanfare(); }
+        emit("talk:" + o.id); save();
+      });
+    }
+    var lines = (o.sayAt && (done ? o.sayAt.done : o.sayAt[String(st.q)])) ||
+      (gv && st.given[o.id] && o.sayAfter) || o.say || ["..."];
+    return talk(o.name || "", lines, function () {
+      emit("talk:" + o.id);
+      if (o.invite && st.q >= QUESTS.length) showInvite();
+    });
+  }
+  if (o.type === "sign") return talk("", o.say || [], null);
+  if (o.type === "inst") return openTour({ scene: o.scene || sceneHere(), open: "inst:" + o.id });
+  if (o.type === "cafe") {
+    // 커피 쿠폰이 있으면 실제 교환권으로 바꾸는 카페 화면을, 이미 바꿨으면 교환권을 다시 보여준다
+    if (st.ticket) return showTicket();
+    if (has("coupon")) return talk("바리스타", ["커피 쿠폰이네요! 실제 음료 교환권으로 바꿔 드릴게요.", "드시고 싶은 음료를 골라 주세요."], cafeMenu);
+    return talk("바리스타", G.cafeNeed || ["커피 쿠폰이 있으면 음료 교환권으로 바꿔 드려요.", "3층 어딘가에서 우는 아이를 도와주면 쿠폰을 받을지도 몰라요."], null);
+  }
+}
+
+/* ---------- 대화창 ---------- */
+var lines = [], li = 0, shown = 0, typing = null, after = null;
+function talk(name, ls, done) {
+  lines = ls.slice(); li = 0; after = done; held = [];
+  if (!lines.length) { if (done) done(); return; }
+  $("dName").textContent = name; $("dialog").hidden = false; type();
+}
+function type() {
+  var full = lines[li] || ""; shown = 0; clearInterval(typing);
+  $("dMore").hidden = true;
+  if (reduce) { $("dText").textContent = full; $("dMore").hidden = false; return; }
+  typing = setInterval(function () {
+    shown++; $("dText").textContent = full.slice(0, shown);
+    if (shown >= full.length) { clearInterval(typing); typing = null; $("dMore").hidden = false; }
+  }, 28);
+}
+function advance() {
+  if (typing) { clearInterval(typing); typing = null; $("dText").textContent = lines[li]; $("dMore").hidden = false; return; }
+  blip(); li++;
+  if (li < lines.length) return type();
+  $("dialog").hidden = true; busyUntil = performance.now() + 150;
+  var f = after; after = null; if (f) f();
+}
+$("dialog").addEventListener("click", advance);
+
+/* ---------- 엘리베이터 ---------- */
+var menuSel = 0, menuItems = [];
+function elevatorMenu() {
+  openMenu("몇 층으로 갈까요?", (G.elevator || []).filter(function (it) { return it.map !== P.map; }).concat([{ label: "그만두기" }]));
+}
+// 고르기 창 (엘리베이터 층, 카페 음료). 항목에 pick 함수가 있으면 고를 때 그 함수를 부른다
+function openMenu(title, items) {
+  var m = $("menu"); m.textContent = ""; held = [];
+  var p = document.createElement("p"); p.textContent = title; m.appendChild(p);
+  menuItems = items;
+  menuItems.forEach(function (it, i) {
+    var b = document.createElement("button"); b.type = "button"; b.textContent = it.label + (it.soon ? " · 준비 중" : ""); b.setAttribute("role", "menuitem");
+    if (it.soon) b.className = "soon";
+    b.addEventListener("click", function () { menuSel = i; menuPick(); });
+    m.appendChild(b);
+  });
+  menuSel = 0; markMenu(); m.hidden = false;
+}
+function markMenu() { Array.prototype.forEach.call($("menu").querySelectorAll("button"), function (b, i) { b.classList.toggle("sel", i === menuSel); }); }
+function menuMove(d) { if (d === "up" || d === "down") { menuSel = (menuSel + (d === "up" ? -1 : 1) + menuItems.length) % menuItems.length; markMenu(); blip(); } }
+function menuPick() {
+  var it = menuItems[menuSel]; $("menu").hidden = true; busyUntil = performance.now() + 150;
+  if (it && it.pick) return it.pick();
+  if (it && it.soon) return talk("", it.soon === true ? [it.label + "은(는) 지금 준비 중이에요."] : it.soon, null);
+  if (!it || !it.map) return;
+  ding();
+  $("cv").classList.add("fade");
+  setTimeout(function () {
+    warp(it.map, it.x, it.y, it.dir || "down");
+    $("cv").classList.remove("fade");
+    toast("띵! " + it.label + "입니다");
+  }, reduce ? 0 : 450);
+}
+
+/* ---------- 카페: 게임 화면 안에서 음료를 고르고 쿠폰을 교환권으로 바꾼다 ---------- */
+function cafeMenu() {
+  var C = T.cafe || {}, menu = C.menu && C.menu.length ? C.menu : ["음료"];
+  openMenu("어떤 음료로 할까요?", menu.map(function (d) {
+    return { label: d, pick: function () {
+      talk("바리스타", [d + " 로 할게요! 교환권을 드릴게요.", "축제 날 카페에서 이 교환권을 보여 주세요."], function () {
+        if (!has("coupon")) return;
+        dropItem("coupon");
+        st.ticket = { drink: String(d).slice(0, 20), at: Date.now() };
+        updateBag(); save(); ding();
+        emit("coupon"); showTicket();
+      });
+    } };
+  }).concat([{ label: "다음에 할게요" }]));
+}
+
+
+/* ---------- 미션 ---------- */
+// 일어난 일을 모두 기억해 두고, 지금 미션의 조건이 이미 일어났으면 바로 넘긴다 (순서를 앞질러 해도 막히지 않게)
+function emit(ev) {
+  st.ev[ev] = true;
+  var moved = false;
+  while (st.q < QUESTS.length && st.ev[QUESTS[st.q].until]) { st.q++; moved = true; }
+  if (!moved) return;
+  save(); updateQuest();
+  toast(st.q < QUESTS.length ? "미션 완료! 다음 미션이 생겼어요" : (G.doneText || "미션 완료!"));
+  fanfare();
+}
+function updateQuest() {
+  var q = $("quest"); q.textContent = "";
+  if (!QUESTS.length) { q.hidden = true; return; }
+  var b = document.createElement("b"); b.textContent = st.q < QUESTS.length ? (st.q + 1) + "/" + QUESTS.length : "완료";
+  q.appendChild(b); q.appendChild(document.createTextNode(st.q < QUESTS.length ? QUESTS[st.q].text : (G.doneText || "")));
+}
+var toastT = null;
+function toast(msg, ico) { var t = $("toast"); t.textContent = ""; if (ico) t.appendChild(iconEl(ico, 48)); t.appendChild(document.createTextNode(msg)); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 1800); }
+
+/* ---------- 가방 ---------- */
+function updateBag() {
+  var n = st.items.length + (st.ticket ? 1 : 0);
+  $("bagBtn").textContent = n ? "가방 " + n : "가방";
+}
+function openBag() {
+  var b = $("bag"); b.textContent = ""; held = [];
+  var h = document.createElement("h3"); h.textContent = "가방"; b.appendChild(h);
+  function row(title, desc, onClick, ico) {
+    var it = document.createElement("button"); it.type = "button"; it.className = "item";
+    it.appendChild(iconEl(ico, 40));
+    var tx = document.createElement("span"); it.appendChild(tx);
+    var t = document.createElement("b"); t.textContent = title; tx.appendChild(t);
+    var d = document.createElement("small"); d.textContent = desc; tx.appendChild(d);
+    it.addEventListener("click", onClick); b.appendChild(it);
+  }
+  st.items.forEach(function (id) { var it = ITEMS[id] || { name: id, desc: "" }; row(it.name + (it.total ? " " + (st.counts[id] || 0) + "/" + it.total : ""), it.desc || "", function () {}, id); });
+  if (st.ticket) row("음료 교환권 · " + st.ticket.drink, "눌러서 보기. 카페에서 이 화면을 보여주세요", function () { b.hidden = true; showTicket(); }, "ticket");
+  if (!st.items.length && !st.ticket) { var p = document.createElement("p"); p.textContent = "아직 아무것도 없어요."; b.appendChild(p); }
+  var c = document.createElement("button"); c.type = "button"; c.className = "pill"; c.textContent = "닫기";
+  c.addEventListener("click", function () { b.hidden = true; busyUntil = performance.now() + 150; }); b.appendChild(c);
+  b.hidden = false;
+}
+$("bagBtn").addEventListener("click", function () { if ($("bag").hidden) openBag(); else $("bag").hidden = true; });
+
+/* ---------- 위쪽 표시 ---------- */
+function sceneHere() { var a = areaAt(maps[P.map], P.x, P.y); return a && a.scene; }
+function updateHud() {
+  var m = maps[P.map], a = areaAt(m, P.x, P.y);
+  $("area").textContent = a ? a.name : m.name;
+  $("photoBtn").hidden = !(a && a.scene && T.scenes && T.scenes[a.scene]);
+  netZone();
+}
+$("church").textContent = (T.church && T.church.name) || "";
+$("photoBtn").addEventListener("click", function () { var s = sceneHere(); if (s) openTour({ scene: s }); });
+
+/* ---------- 360도 사진, 악기, 카페는 투어 화면(index.html)을 그대로 띄운다 ---------- */
+function openTour(o) {
+  held = []; chipPause(true);
+  $("frame").src = "index.html#embed&scene=" + encodeURIComponent(o.scene || "") + (o.open ? "&open=" + encodeURIComponent(o.open) : "");
+  $("overlay").hidden = false; $("backBtn").hidden = !!o.open;
+}
+function closeTour() { $("overlay").hidden = true; $("frame").src = "about:blank"; chipPause(false); busyUntil = performance.now() + 200; }
+$("backBtn").addEventListener("click", closeTour);
+window.addEventListener("message", function (e) {
+  if (e.source !== $("frame").contentWindow || !e.data || !e.data.tour) return;
+  var t = e.data.tour;
+  if (t === "close") { closeTour(); if (pendingTicket) { pendingTicket = false; showTicket(); } return; }
+  if (t === "coupon" && has("coupon")) {
+    // 카페 화면에서 음료를 고르면 쿠폰을 쓰고 교환권이 생긴다
+    dropItem("coupon");
+    st.ticket = { drink: String(e.data.detail || "음료").slice(0, 20), at: Date.now() };
+    updateBag(); save(); pendingTicket = true;
+  }
+  emit(t);
+});
+var pendingTicket = false;
+
+/* ---------- 초대장, 교환권 ---------- */
+function showCard(kind) {
+  var inv = T.invite || {}, C = T.cafe || {};
+  $("ticket").hidden = kind !== "ticket";
+  if (kind === "ticket") {
+    $("ivT").textContent = "음료 교환권"; $("ivLines").textContent = "";
+    $("tkTitle").textContent = (C.title || "카페") + " · " + (C.couponTitle || "음료 한 잔");
+    $("tkDrink").textContent = st.ticket.drink;
+    $("tkChurch").textContent = (T.church && T.church.name) || "";
+    $("tkNote").textContent = C.couponNote || "카페에서 이 화면을 보여주세요.";
+    $("ivNote").textContent = "가방에서 언제든 다시 볼 수 있어요.";
+    $("ivMap").hidden = true;
+  } else {
+    $("ivT").textContent = inv.title || ""; $("ivNote").textContent = inv.note || "";
+    var ul = $("ivLines"); ul.textContent = "";
+    (inv.lines || []).forEach(function (t) {
+      var li2 = document.createElement("li");
+      if (t && typeof t === "object") { var a = document.createElement(t.url ? "a" : "span"); a.textContent = t.text || t.url || ""; if (t.url) { a.href = t.url; a.target = "_blank"; a.rel = "noopener"; a.style.color = "inherit"; } li2.appendChild(a); }
+      else li2.textContent = t;
+      ul.appendChild(li2);
+    });
+    if (inv.map) { $("ivMap").href = inv.map; $("ivMap").hidden = false; }
+  }
+  $("inviteV").hidden = false; $("ivClose").focus();
+}
+function showInvite() { showCard("invite"); }
+function showTicket() { if (st.ticket) showCard("ticket"); }
+$("ivClose").addEventListener("click", function () { $("inviteV").hidden = true; busyUntil = performance.now() + 150; });
