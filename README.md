@@ -41,7 +41,7 @@
 - 지도, 사람, 대사, 아이템, 미션은 `config.js` 의 `game` 에 있습니다. 한 칸에 한 글자로 지도를 그리고, 글자 뜻은 그 위 주석에 있습니다.
   - 이름: `series`(전체 게임 이름, 첫 화면에 크게), `chapter`("1장"), `title`(이번 장 이름), `subtitle`. `series` 는 도트 글꼴(갈무리, SIL OFL)로 그려지고, 비우면 `title` 이 바탕체로 크게 나옵니다.
   - 카톡 공유 미리보기는 `game.html` 맨 위 `og:` 태그와 `photos/og-game.png`(1200x630)에서 고칩니다.
-  - `objects`: 사람(`person`, 아이템 주고받기 `give`), 악기(`inst`, 사진이 없는 층이면 `scene` 으로 띄울 공간), 카페(`cafe`), 안내판(`sign`, `sprite` 로 그림을 바꿈: `aircon` 에어컨, `pingpong` 세워 둔 탁구대)
+  - `objects`: 사람(`person`, 아이템 주고받기 `give`), 악기(`inst`, 사진이 없는 층이면 `scene` 으로 띄울 공간), 카페(`cafe`), 안내판(`sign`, `sprite` 로 그림을 바꿈: `aircon` 에어컨)
   - `finds`: 살펴보면 아이템이 나오는 칸. `hint: [먼 곳, 가까운 곳, 바로 근처]` 를 적으면 그 물건을 찾는 미션 동안 다른 가구를 살펴볼 때 거리 힌트가 나옵니다. 문구의 `{dir}` 은 물건이 있는 쪽(앞: 지도 위쪽, 뒤, 옆)으로 바뀝니다
   - `items`: 아이템 이름과 설명, 가방 그림 `icon`(`bible`, `coupon`, `ticket`, `candy`, `plane`, `box`)과 겉 색 `color`. `total: 6` 이면 여러 곳에서 모으는 아이템(예: 말랑 캔디)이 되고, 숨은 곳이 가끔 반짝입니다
   - `quests`: 화면 위 미션. `until` 은 끝나는 조건 (`talk:사람`, `get:아이템`, `coupon`, `map:지도` …). 순서를 앞질러 해도 막히지 않습니다
