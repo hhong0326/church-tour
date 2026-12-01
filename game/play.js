@@ -143,6 +143,7 @@ function useObject(o) {
 // 사람의 할 일 하나: say → (고르기 choose 또는 미니게임 game) → get 아이템, emit 일 → done 대사 → (마지막이면 초대장)
 function runAct(o, a) {
   function finish() {
+    if (a.drop) dropItem(a.drop);   // 쓴 물건은 가방에서 뺀다 (예: 무대에 단 별조각)
     if (a.get) { addItem(a.get); var it = ITEMS[a.get] || {}, n = st.counts[a.get] || 0; toast(it.total ? it.name + " " + n + "/" + it.total : it.name + " 을(를) 받았어요!", a.get); fanfare(); }
     if (a.emit) emit(a.emit);
     emit("talk:" + o.id); save();
@@ -283,6 +284,11 @@ function openBag() {
   st.items.forEach(function (id) { var it = ITEMS[id] || { name: id, desc: "" }; row(it.name + (it.total ? " " + (st.counts[id] || 0) + "/" + it.total : ""), it.desc || "", function () {}, id); });
   if (st.ticket) row("음료 교환권 · " + st.ticket.drink, "눌러서 보기. 카페에서 이 화면을 보여주세요", function () { b.hidden = true; showTicket(); }, "ticket");
   if (!st.items.length && !st.ticket) { var p = document.createElement("p"); p.textContent = "아직 아무것도 없어요."; b.appendChild(p); }
+  // 장이 여럿이면 첫 화면으로 돌아가 다른 장을 고를 수 있다 (진행은 저장됨)
+  if (CHAPTERS.length > 1) {
+    var back = document.createElement("button"); back.type = "button"; back.className = "pill alt"; back.textContent = "다른 장 고르기";
+    back.addEventListener("click", function () { b.hidden = true; toTitle(); }); b.appendChild(back);
+  }
   var c = document.createElement("button"); c.type = "button"; c.className = "pill"; c.textContent = "닫기";
   c.addEventListener("click", function () { b.hidden = true; busyUntil = performance.now() + 150; }); b.appendChild(c);
   b.hidden = false;

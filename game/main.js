@@ -53,6 +53,8 @@ function begin(fresh) {
   placeEncounters(); updateHud(); updateQuest(); updateBag(); save();
   if (fresh || !saved) talk("", G.intro || ["방향 버튼으로 걸어 다니고, 사람이나 물건 앞에서 A 를 눌러 보세요."], null);
 }
+// 게임 중에 첫 화면(장 고르기)으로 돌아가기. 지금 장의 진행은 저장해 두고, 끝난 장에는 ✓
+function toTitle() { save(); held = []; showChapter(CH); $("title").hidden = false; }
 $("startBtn").addEventListener("click", function () { begin(false); });
 $("newBtn").addEventListener("click", function () { begin(true); });
 showChapter(CH);

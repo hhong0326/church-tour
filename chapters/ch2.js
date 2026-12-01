@@ -87,7 +87,7 @@
           "done": ["발표회 날 꼭 만나요!", "새 친구도 연극에 같이 나오기로 했어요."],
         },
         acts: [
-          { after: ["all:star", "go:newkid"], emit: "star:lit", game: "starpuzzle",
+          { after: ["all:star", "go:newkid"], emit: "star:lit", game: "starpuzzle", drop: "star",   // 무대에 단 조각은 가방에서 빠짐
             say: ["네 조각을 다 모았네요! 새 친구도 와 주었고요.", "자, 같이 별을 맞춰 봐요!"],
             gameOpt: { helper: { name: "새 친구", look: KID, say: ["…마지막 조각, 제가 끼워도 돼요?"] }, lit: ["별이 반짝 켜졌어요!", "새 친구가 끼운 맨 위 조각이 가장 밝게 빛나요."] },
             done: ["와… 별이 다시 빛나요!", "이제 리허설만 남았어요. 무대 조명 좀 맞춰 줄래요?"] },

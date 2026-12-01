@@ -32,15 +32,9 @@ var TILE = {
     var cs = ["#c0392b", "#2f6f9f", "#e0ad4e", "#4f8a3c", "#8e5ea2", "#ecf0f1"];
     for (var i = 0; i < 7; i++) { R(1 + i * 2, 2 + (i % 2), 2, 5 - (i % 2), cs[i % 6]); R(1 + i * 2, 10 + ((i + 1) % 2), 2, 5 - ((i + 1) % 2), cs[(i + 3) % 6]); }
   },
-  "h": function (R) { floor(R); R(0, 4, 16, 9, "#8a5a33"); R(0, 4, 16, 3, "#6b4426"); R(0, 12, 16, 1, "#5a381f"); },
-  // 마루 위의 긴 의자 (둘레가 마루인 곳)
-  "h,": function (R) { wood(R); R(0, 4, 16, 9, "#8a5a33"); R(0, 4, 16, 3, "#6b4426"); R(0, 12, 16, 1, "#5a381f"); },
   "t": function (R) { wood(R); R(1, 2, 14, 12, "#9c6a3c"); R(1, 12, 14, 2, "#7a4f2a"); R(2, 3, 12, 1, "#b88250"); },
   "c": function (R) { wood(R); R(4, 3, 8, 3, "#a9b43d"); R(4, 6, 8, 6, "#c8d455"); R(4, 12, 1, 3, "#555"); R(11, 12, 1, 3, "#555"); },
   "k": function (R) { wood(R); R(0, 3, 16, 13, "#2f333a"); R(0, 3, 16, 3, "#5b616b"); R(0, 15, 16, 1, "#1d2025"); },
-  "p": function (R) { floor(R); R(5, 11, 6, 5, "#a0522d"); R(3, 3, 10, 9, "#4f8a3c"); R(5, 1, 6, 4, "#5fa04a"); R(2, 6, 3, 4, "#3f7330"); R(11, 5, 3, 4, "#3f7330"); },
-  "g": function (R) { floor(R); R(2, 0, 12, 16, "rgba(150,210,230,.55)"); R(0, 0, 2, 16, "#8fa9b6"); R(14, 0, 2, 16, "#8fa9b6"); R(7, 6, 2, 5, "#b0b0b0"); },
-  "D": function (R) { floor(R); R(0, 0, 2, 16, "#7a4b2a"); R(14, 0, 2, 16, "#7a4b2a"); R(3, 4, 10, 8, "#a77852"); R(4, 5, 8, 6, "#b98a62"); },
   "E": function (R) { R(0, 0, 16, 16, "#6e6e69"); R(1, 2, 14, 14, "#c9c6bd"); R(7, 2, 2, 14, "#8d8a82"); R(1, 0, 14, 2, "#4a4a46"); R(12, 0, 2, 2, "#7fe0a0"); },
   // 거울 벽, 스크린 벽(가벽), 악기 수납장
   "M": function (R) { wall(R); R(1, 3, 14, 11, "#9ec3d6"); R(1, 3, 14, 1, "#6f8a99"); R(3, 5, 2, 6, "#e6f2f8"); R(6, 5, 1, 3, "#e6f2f8"); R(1, 13, 14, 1, "#7d98a6"); },
@@ -59,7 +53,6 @@ var TILE = {
   // 성탄 창문 (theme: "christmas"): 위에 초록 장식 줄과 크리스마스 볼, 창틀에 꼬마전구. 두 장면을 번갈아 반짝인다
   "w*0": function (R) { xmasWindow(R, 0); },
   "w*1": function (R) { xmasWindow(R, 1); },
-  "L": function (R) { R(0, 0, 16, 16, "#e6bcac"); R(3, 2, 10, 13, "#8a5a33"); R(3, 2, 10, 2, "#a8703f"); R(7, 6, 2, 7, "#e0c080"); R(5, 8, 6, 2, "#e0c080"); },
   // 엘리베이터 두 칸(EE)은 왼쪽 문, 오른쪽 문으로 나눠 그린다. 가운데 틈이 문이 열리는 곳
   "E<": function (R) {
     wall(R); R(1, 0, 15, 16, "#5f6368"); R(3, 1, 13, 2, "#2a2d31"); R(13, 1, 2, 1, "#7fe0a0");
@@ -76,7 +69,23 @@ var TILE = {
   "sv": function (R) { R(0, 0, 16, 16, "#8a8373"); for (var y = 0; y < 16; y += 4) { R(0, y, 16, 1, "#a69e8c"); R(0, y + 3, 16, 1, "#5e584c"); } R(0, 0, 1, 16, "#4a453c"); R(15, 0, 1, 16, "#4a453c"); },
   " ": function (R) { R(0, 0, 16, 16, "#20242b"); }
 };
-var SOLID = "#wxbhtckpELMvmPS ";
+// 바닥 위에 놓인 것(긴 의자, 화분, 유리문, 문, 강대상)은 둘레 바닥에 맞춰 타일, 마루, 무대 위에 그린다 (tileKey 에서 고름)
+var ON_FLOOR = {
+  h: function (R) { R(0, 4, 16, 9, "#8a5a33"); R(0, 4, 16, 3, "#6b4426"); R(0, 12, 16, 1, "#5a381f"); },
+  p: function (R) { R(5, 11, 6, 5, "#a0522d"); R(3, 3, 10, 9, "#4f8a3c"); R(5, 1, 6, 4, "#5fa04a"); R(2, 6, 3, 4, "#3f7330"); R(11, 5, 3, 4, "#3f7330"); },
+  g: function (R) { R(2, 0, 12, 16, "rgba(150,210,230,.55)"); R(0, 0, 2, 16, "#8fa9b6"); R(14, 0, 2, 16, "#8fa9b6"); R(7, 6, 2, 5, "#b0b0b0"); },
+  D: function (R) { R(0, 0, 2, 16, "#7a4b2a"); R(14, 0, 2, 16, "#7a4b2a"); R(3, 4, 10, 8, "#a77852"); R(4, 5, 8, 6, "#b98a62"); },
+  // 세로 벽에 난 문: 문틀이 위아래
+  "D|": function (R) { R(0, 0, 16, 2, "#7a4b2a"); R(0, 14, 16, 2, "#7a4b2a"); R(4, 3, 8, 10, "#a77852"); R(5, 4, 6, 8, "#b98a62"); },
+  L: function (R) { R(3, 2, 10, 13, "#8a5a33"); R(3, 2, 10, 2, "#a8703f"); R(7, 6, 2, 7, "#e0c080"); R(5, 8, 6, 2, "#e0c080"); }
+};
+function stage(R) { R(0, 0, 16, 16, "#e6bcac"); R(0, 15, 16, 1, "#d3a594"); R(15, 0, 1, 16, "#d3a594"); }
+Object.keys(ON_FLOOR).forEach(function (k) {
+  TILE[k] = function (R) { floor(R); ON_FLOOR[k](R); };
+  TILE[k + ","] = function (R) { wood(R); ON_FLOOR[k](R); };
+  TILE[k + "_"] = function (R) { stage(R); ON_FLOOR[k](R); };
+});
+var SOLID = "#wxbhtckpELMvmPS_ ";   // _ 무대(제단)는 올라가지 않는다. 앞에서 살펴보기만
 var tileCache = {};
 // 이웃 칸에 따라 그림을 고른다 (엘리베이터 왼쪽/오른쪽 문, 계단 위/아래)
 function tileKey(m, x, y) {
@@ -86,7 +95,14 @@ function tileKey(m, x, y) {
   if (ch === "m") return "m" + (y % 3);
   if (ch === "S") return "S" + (x % 3);
   if (ch === "w" && G.theme === "christmas") return "w*" + (reduce ? 0 : ((performance.now() / 700 | 0) + x + y) % 2);
-  if (ch === "h" && (tileAt(m, x, y - 1) === "," || tileAt(m, x, y + 1) === ",")) return "h,";
+  if (ON_FLOOR[ch]) {
+    // 세로 벽(위아래가 벽)에 난 문은 옆으로 눕힌 그림
+    var k = ch === "D" && SOLID.indexOf(tileAt(m, x, y - 1)) >= 0 && SOLID.indexOf(tileAt(m, x, y + 1)) >= 0 && tileAt(m, x, y - 1) !== " " ? "D|" : ch;
+    var nb = [tileAt(m, x - 1, y), tileAt(m, x + 1, y), tileAt(m, x, y - 1), tileAt(m, x, y + 1)];
+    if (nb.indexOf("_") >= 0) return k + "_";
+    if (nb.indexOf(",") >= 0 || nb.indexOf("c") >= 0 || nb.indexOf("t") >= 0) return k + ",";
+    return k;
+  }
   if (ch === "s") { var sw = stairsAt(m, x, y); if (sw && sw.way) return sw.way === "up" ? "s^" : "sv"; }
   return ch;
 }
