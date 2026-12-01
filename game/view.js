@@ -35,7 +35,8 @@ function draw() {
   // 내 캐릭터를 가운데에 두되, 지도가 화면보다 크면 지도 밖이 덜 보이게
   var cx = px + 0.5 - VW / 2, cy = py + 0.5 - VH / 2;
   if (m.w <= VW) cx = (m.w - VW) / 2; else cx = Math.max(-0.5, Math.min(m.w - VW + 0.5, cx));
-  if (m.h <= VH) cy = (m.h - VH) / 2; else cy = Math.max(-0.5, Math.min(m.h - VH + 0.5, cy));
+  // 위쪽은 표시(장소 이름, 미션)에 가리니 지도 맨 위(무대)가 그 아래로 보이도록 더 내려 준다
+  if (m.h <= VH) cy = (m.h - VH) / 2; else cy = Math.max(-3, Math.min(m.h - VH + 0.5, cy));
   ctx.fillStyle = "#20242b"; ctx.fillRect(0, 0, cv.width, cv.height);
   var x0 = Math.floor(cx), y0 = Math.floor(cy), ox = Math.round((x0 - cx) * TS), oy = Math.round((y0 - cy) * TS);
   for (var y = 0; y <= VH + 1; y++) for (var x = 0; x <= VW + 1; x++) {
@@ -46,16 +47,24 @@ function draw() {
   m.stairs.forEach(function (s) { if (s.box) drawStairsSign(s, cx, cy); });
   // 모으는 물건(사탕 등)이 숨은 곳은 가끔 반짝인다
   var tw = performance.now() / 1000;
+  // 장의 spots 중 sparkle 이 있는 곳(예: 거울)도 아직 안 봤으면 반짝인다. 키 큰 물건(트리) 위에 숨은 것은 꼭대기에서
   (G.finds || []).forEach(function (f, i) {
-    if (f.map !== m.id || !(ITEMS[f.item] || {}).total || st.found[findKey(f)]) return;
-    if (reduce || ((tw + i * 0.7) % 2.4) > 0.5) return;
-    var sx = Math.round((f.x - cx) * TS) + 11, sy = Math.round((f.y - cy) * TS) + 2;
-    ctx.fillStyle = "#fffbe6"; ctx.fillRect(sx, sy - 2, 1, 5); ctx.fillRect(sx - 2, sy, 5, 1);
+    if (f.map !== m.id || !(ITEMS[f.item] || {}).total || st.found[findKey(f)] || !evAll(f.after)) return;
+    var tall = objAt(m, f.x, f.y), up = tall && TALL[tall.sprite] ? 1 : 0;
+    sparkle(f.x, f.y - up, tw + i * 0.7);
   });
+  (G.spots || []).forEach(function (s, i) {
+    if (s.map === m.id && s.sparkle && evAll(s.after) && !(s.emit && st.ev[s.emit])) sparkle(s.x, s.y, tw + i * 0.9 + 0.3);
+  });
+  function sparkle(x, y, t) {
+    if (reduce || (t % 2.4) > 0.5) return;
+    var sx = Math.round((x - cx) * TS) + 11, sy = Math.round((y - cy) * TS) + 2;
+    ctx.fillStyle = "#fffbe6"; ctx.fillRect(sx, sy - 2, 1, 5); ctx.fillRect(sx - 2, sy, 5, 1);
+  }
   function at(wx, wy) { return [Math.round((wx - cx) * TS), Math.round((wy - cy) * TS)]; }
   function shadow(q) { ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.fillRect(q[0] + 4, q[1] + 17, 8, 2); }
   // 아래쪽에 있는 것을 나중에 그려서 겹침이 자연스럽게
-  var list = m.objs.map(function (o) { return { y: o.y, o: o }; });
+  var list = m.objs.filter(visible).map(function (o) { return { y: o.y, o: o }; });
   list.push({ y: py, me: true });
   if (net.inZone) Object.keys(others).forEach(function (id) { var o = others[id]; list.push({ y: o.dy, other: o, id: id }); });
   list.sort(function (a, b) { return a.y - b.y; });
@@ -92,7 +101,7 @@ function draw() {
       if (questTarget(o)) drawBang(q, now);
     } else {
       var img2 = thingImg(o.type === "inst" ? (o.sprite || INST_THING[o.id] || "keys") : (o.sprite || o.type));
-      if (img2) ctx.drawImage(img2, q[0], q[1]);
+      if (img2) ctx.drawImage(img2, q[0], q[1] - (img2.height - TS));   // 키 큰 그림(트리)은 위 칸까지
       if (o.type === "cafe" && QUESTS[st.q] && QUESTS[st.q].until === "coupon" && has("coupon")) drawBang(q, now);
     }
   });

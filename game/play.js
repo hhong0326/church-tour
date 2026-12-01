@@ -66,21 +66,39 @@ function interact() {
   if (busy() || P.moving) return;
   var fx = P.x + DX[P.dir], fy = P.y + DY[P.dir], m = maps[P.map], o = objAt(m, fx, fy), ch = tileAt(m, fx, fy);
   if (ch === "E") return elevatorMenu();
-  if (o) { blip(); return useObject(o); }
-  // 숨겨진 물건 찾기
-  var f = (G.finds || []).filter(function (f) { return f.map === P.map && f.x === fx && f.y === fy; })[0];
-  var many = f && (ITEMS[f.item] || {}).total;
-  if (f && !st.found[findKey(f)] && (many || (!has(f.item) && !st.ev["get:" + f.item]))) {
+  // 살펴보는 칸 (장의 spots. 예: 거울에 비친 반짝임). 말을 하고 emit 일을 남긴다
+  var sp = spotAt(P.map, fx, fy);
+  if (sp) { blip(); return talk("", sp.say || [], function () { if (sp.emit) { emit(sp.emit); save(); } }); }
+  // 숨겨진 물건 찾기. 물건 위(예: 트리 꼭대기)에 숨은 것도 먼저 찾는다
+  var f = findAt(P.map, fx, fy);
+  if (f) {
     blip();
+    if (f.need && !has(f.need)) return talk("", f.needSay || ["무언가가 더 있어야 할 것 같아요."], null);
     return talk("", f.say || ["무언가를 찾았어요!"], function () {
-      st.found[findKey(f)] = true; addItem(f.item);
-      var it = ITEMS[f.item] || {}, n = st.counts[f.item] || 0;
-      if (many) toast(n >= it.total ? (it.doneText || it.name + " 을(를) 모두 모았어요!") : it.name + " " + n + "/" + it.total, f.item);
-      else toast(it.name + " 을(를) 얻었어요!", f.item);
-      fanfare(); save();
+      if (f.game) return startMini(f.game, function () { gotFind(f); }, f.gameOpt);   // 미니게임을 이겨야 얻는 물건
+      gotFind(f);
     });
   }
+  if (o) { blip(); return useObject(o); }
   if (G.look && G.look[ch]) { blip(); talk("", [hintFor(fx, fy) || G.look[ch]], null); }
+}
+// 아직 찾지 않은 물건. after 일이 있어야 보인다 (예: 거울을 본 뒤에야 테이블 밑 조각이 보임)
+function findAt(map, x, y) {
+  return (G.finds || []).filter(function (f) {
+    if (f.map !== map || f.x !== x || f.y !== y || st.found[findKey(f)] || !evAll(f.after)) return false;
+    return (ITEMS[f.item] || {}).total || (!has(f.item) && !st.ev["get:" + f.item]);
+  })[0];
+}
+function gotFind(f) {
+  st.found[findKey(f)] = true; addItem(f.item);
+  var it = ITEMS[f.item] || {}, n = st.counts[f.item] || 0;
+  if (it.total) toast(n >= it.total ? (it.doneText || it.name + " 을(를) 모두 모았어요!") : it.name + " " + n + "/" + it.total, f.item);
+  else toast(it.name + " 을(를) 얻었어요!", f.item);
+  fanfare(); save();
+  if (f.got) talk("", f.got, null);
+}
+function spotAt(map, x, y) {
+  return (G.spots || []).filter(function (s) { return s.map === map && s.x === x && s.y === y && evAll(s.after); })[0];
 }
 // 지금 찾아야 하는 물건이 이 층에 있으면, 살펴본 곳이 얼마나 가까운지 알려 준다 (finds 의 hint: [먼 곳, 가까운 곳, 바로 옆])
 function hintFor(x, y) {
@@ -97,6 +115,9 @@ function useObject(o) {
     o.dir = BACK[P.dir];
     var en = o.battle && encById(o.battle);
     if (en && !st.ev["friend:" + en.id]) return talk(o.name || "", en.again || ["또 놀아 줄 거예요?"], function () { startBattle(en, false); });
+    // 할 일(acts): after 일이 다 있었고 아직 안 한 것 중 첫 번째를 한다
+    var act = (o.acts || []).filter(function (a) { return evAll(a.after) && !(a.emit && st.ev[a.emit]); })[0];
+    if (act) return runAct(o, act);
     var done = st.q >= QUESTS.length, gv = o.give;
     if (gv && !st.given[o.id] && has(gv.need)) {
       return talk(o.name || "", o.sayGive || ["고마워요!"], function () {
@@ -105,14 +126,37 @@ function useObject(o) {
         emit("talk:" + o.id); save();
       });
     }
+    // 할 일을 마친 뒤 다시 말을 걸면, 마지막으로 마친 할 일의 then 대사
+    var then = (o.acts || []).filter(function (a) { return a.then && a.emit && st.ev[a.emit]; }).pop();
     var lines = (o.sayAt && (done ? o.sayAt.done : o.sayAt[String(st.q)])) ||
-      (gv && st.given[o.id] && o.sayAfter) || o.say || ["..."];
+      (then && then.then) || (gv && st.given[o.id] && o.sayAfter) || o.say || ["..."];
     return talk(o.name || "", lines, function () {
       emit("talk:" + o.id);
       if (o.invite && st.q >= QUESTS.length) showInvite();
     });
   }
   if (o.type === "sign") return talk("", o.say || [], null);
+  return useThing(o);
+}
+// 사람의 할 일 하나: say → (고르기 choose 또는 미니게임 game) → get 아이템, emit 일 → done 대사 → (마지막이면 초대장)
+function runAct(o, a) {
+  function finish() {
+    if (a.get) { addItem(a.get); var it = ITEMS[a.get] || {}, n = st.counts[a.get] || 0; toast(it.total ? it.name + " " + n + "/" + it.total : it.name + " 을(를) 받았어요!", a.get); fanfare(); }
+    if (a.emit) emit(a.emit);
+    emit("talk:" + o.id); save();
+    talk(o.name || "", a.done || [], function () { if (o.invite && st.q >= QUESTS.length) showInvite(); });
+  }
+  talk(o.name || "", a.say || [], function () {
+    if (a.choose) {
+      var items = a.choose.options.map(function (op) { return { label: op.label, pick: function () { talk(o.name || "", op.say || [], op.ok ? finish : null); } }; });
+      return openMenu(a.choose.q || "뭐라고 할까요?", items);
+    }
+    if (a.game) return startMini(a.game, finish, a.gameOpt);
+    finish();
+  });
+}
+// 악기, 카페 카운터
+function useThing(o) {
   if (o.type === "inst") return openTour({ scene: o.scene || sceneHere(), open: "inst:" + o.id });
   if (o.type === "cafe") {
     // 커피 쿠폰이 있으면 실제 교환권으로 바꾸는 카페 화면을, 이미 바꿨으면 교환권을 다시 보여준다
@@ -278,7 +322,7 @@ var pendingTicket = false;
 
 /* ---------- 초대장, 교환권 ---------- */
 function showCard(kind) {
-  var inv = T.invite || {}, C = T.cafe || {};
+  var inv = G.invite || T.invite || {}, C = T.cafe || {};   // 장마다 초대장이 다를 수 있다 (2장: 성탄 발표회)
   $("ticket").hidden = kind !== "ticket";
   if (kind === "ticket") {
     $("ivT").textContent = "음료 교환권"; $("ivLines").textContent = "";

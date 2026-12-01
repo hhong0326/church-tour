@@ -58,7 +58,15 @@ function chipSong(x) {
   ev.sort(function (a, b) { return a.t - b.t; });
   return { spb: 60 / ((x.tempo || 90) * 1.12), ev: ev, len: len, gap: x.gap == null ? 2 : x.gap };
 }
-var CHIP = ((T.bgm && T.bgm.songs) || []).map(chipSong).filter(function (x) { return x.ev.length; });
+// 평소 음악: 장에 bgm 이 있으면 그 곡들 (곡 이름이면 config.js 의 bgm.songs 에서 찾고, 곡이면 그대로), 없으면 bgm.songs 전부
+function chapterSongs() {
+  var all = (T.bgm && T.bgm.songs) || [], list = CH && CH.bgm ? CH.bgm.map(function (s) {
+    return typeof s === "string" ? all.filter(function (x) { return x.title === s; })[0] : s;
+  }).filter(Boolean) : all;
+  return list.map(chipSong).filter(function (x) { return x.ev.length; });
+}
+var CHIP = chapterSongs();
+onChapter.push(function () { var was = chip.list === CHIP; CHIP = chapterSongs(); if (was) chipSwap(CHIP); });
 // 만남 화면 음악 (game.battleBgm). 없으면 평소 음악을 그대로 둔다
 var BATTLE_BGM = G.battleBgm ? [chipSong(G.battleBgm)].filter(function (x) { return x.ev.length; }) : [];
 var chip = { list: CHIP, on: false, gain: null, song: 0, i: 0, start: 0, timer: null, paused: false };

@@ -24,7 +24,7 @@ function stairsAt(m, x, y) {
   return null;
 }
 function tileAt(m, x, y) { var r = m.rows[y]; return r && r[x] !== undefined ? r[x] : " "; }
-function objAt(m, x, y) { for (var i = 0; i < m.objs.length; i++) if (m.objs[i].x === x && m.objs[i].y === y) return m.objs[i]; return null; }
+function objAt(m, x, y) { for (var i = 0; i < m.objs.length; i++) { var o = m.objs[i]; if (o.x === x && o.y === y && visible(o)) return o; } return null; }
 function walkable(m, x, y) { return SOLID.indexOf(tileAt(m, x, y)) < 0 && !objAt(m, x, y); }
 function areaAt(m, x, y) {
   for (var i = 0; i < m.areas.length; i++) { var a = m.areas[i]; if (x >= a.x && x < a.x + a.w && y >= a.y && y < a.y + a.h) return a; }
@@ -32,21 +32,96 @@ function areaAt(m, x, y) {
 }
 function inBox(b, map, x, y) { return b && b.map === map && x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h; }
 
+/* ---------- 장 (chapters/) ---------- */
+// 장마다 사람, 대사, 미션, 아이템이 다르다. 지도와 악기, 안내판은 config.js 의 maps 를 모든 장이 같이 쓴다.
+// chapters 가 없으면 game 설정 자체를 한 장으로 본다 (예전 config 형식도 그대로 동작)
+var CH_KEYS = ["chapter", "title", "subtitle", "start", "intro", "quests", "doneText", "finds", "encounters", "spots", "theme", "invite", "cafeNeed"];
+var BASE = {};
+CH_KEYS.concat(["items", "look"]).forEach(function (k) { BASE[k] = G[k]; });
+var CHAPTERS = G.chapters && G.chapters.length ? G.chapters : [{ id: "" }];
+var BASE_OBJS = {};
+Object.keys(maps).forEach(function (id) { BASE_OBJS[id] = maps[id].objs; });
+var CH = null, onChapter = [];   // onChapter: 장이 바뀔 때 다시 읽을 것 (만남 목록, 배경 음악)
+function copyObj(o) { var c = {}; Object.keys(o).forEach(function (k) { c[k] = o[k]; }); return c; }
+function merged(a, b) { var c = {}; [a, b].forEach(function (o) { if (o) Object.keys(o).forEach(function (k) { c[k] = o[k]; }); }); return c; }
+function chapterById(id) { return CHAPTERS.filter(function (c) { return c.id === id; })[0]; }
+function applyChapter(ch) {
+  CH = ch;
+  CH_KEYS.forEach(function (k) { G[k] = ch[k] !== undefined ? ch[k] : BASE[k]; });
+  G.items = merged(BASE.items, ch.items); G.look = merged(BASE.look, ch.look);
+  Object.keys(maps).forEach(function (id) {
+    maps[id].objs = BASE_OBJS[id].map(copyObj).concat((ch.people || []).filter(function (p) { return p.map === id; }).map(copyObj));
+  });
+  S0 = G.start || { map: Object.keys(maps)[0], x: 1, y: 1, dir: "down" };
+  QUESTS = G.quests || []; ITEMS = G.items || {};
+  onChapter.forEach(function (f) { f(); });
+}
+// 처음 고를 장: 주소의 #ch2 처럼 적힌 장 → 마지막으로 한 장 → 첫 장
+function firstChapter() {
+  var tags = location.hash.slice(1).split("&"), last = null;
+  for (var i = 0; i < tags.length; i++) if (chapterById(tags[i])) return chapterById(tags[i]);
+  try { last = localStorage.getItem("tour.game.last"); } catch (e) {}
+  return chapterById(last) || CHAPTERS[0];
+}
+// 일어난 일(이벤트)이 모두 있었는지. 하나("talk:paul") 또는 여러 개(["all:star", "go:newkid"])
+function evAll(list) { return !list || [].concat(list).every(function (e) { return st.ev[e]; }); }
+// 사람에 show: { after, before } 가 있으면 그 사이에만 나온다 (예: 새 친구가 3층에서 무대로 옮겨 감)
+function visible(o) { var s = o.show; return !s || (evAll(s.after) && !(s.before && st.ev[s.before])); }
+
 /* ---------- 상태와 저장 (저장이 안 되는 브라우저에서도 동작) ---------- */
-var S0 = G.start || { map: Object.keys(maps)[0], x: 1, y: 1, dir: "down" };
-var P = { map: S0.map, x: S0.x, y: S0.y, dir: S0.dir || "down", moving: false, fx: 0, fy: 0, t: 0, step: 0 };
-var QUESTS = G.quests || [], ITEMS = G.items || {};
+var S0 = null, P = { map: "", x: 0, y: 0, dir: "down", moving: false, fx: 0, fy: 0, t: 0, step: 0 };
+var QUESTS = [], ITEMS = {};
+applyChapter(firstChapter());
+P.map = S0.map; P.x = S0.x; P.y = S0.y; P.dir = S0.dir || "down";
 var st = freshState();
 function freshState() { return { q: 0, items: [], ev: {}, given: {}, found: {}, counts: {}, bond: {}, ticket: null, look: { hair: HAIRS[0], shirt: SHIRTS[0] } }; }
-function load() { try { return JSON.parse(localStorage.getItem("tour.game2") || "null"); } catch (e) { return null; } }
+// 장마다 따로 저장한다. 첫 장은 예전 저장(tour.game2)을 이어받는다
+function saveKey(ch) { return (ch || CH).id ? "tour.game." + (ch || CH).id : "tour.game2"; }
+function load(ch) {
+  ch = ch || CH;
+  try {
+    var v = localStorage.getItem(saveKey(ch));
+    if (!v && ch.id && ch === CHAPTERS[0]) v = localStorage.getItem("tour.game2");
+    return JSON.parse(v || "null");
+  } catch (e) { return null; }
+}
 function save() {
-  try { localStorage.setItem("tour.game2", JSON.stringify({ st: st, map: P.map, x: P.x, y: P.y, dir: P.dir })); } catch (e) {}
+  try {
+    localStorage.setItem(saveKey(), JSON.stringify({ st: st, map: P.map, x: P.x, y: P.y, dir: P.dir }));
+    if (CH.id) localStorage.setItem("tour.game.last", CH.id);
+  } catch (e) {}
+}
+function chapterDone(ch) { var s = load(ch), n = (ch.quests || []).length; return !!(n && s && s.st && s.st.q >= n); }
+// 모든 장이 같이 쓰는 저장: 내 모습, 장을 넘어 이어지는 물건 (items 에 keep: true. 예: 1장에서 받은 종이비행기)
+var KEEP = loadKeep();
+function loadKeep() {
+  var k = null;
+  try { k = JSON.parse(localStorage.getItem("tour.game.keep") || "null"); } catch (e) {}
+  if (!k) {
+    // 처음이면 예전 저장에서 모습과 이어지는 물건을 가져온다
+    k = { items: [] };
+    try {
+      var old = JSON.parse(localStorage.getItem("tour.game2") || "null");
+      if (old && old.st) { k.look = old.st.look; (old.st.items || []).forEach(function (i) { if ((G.items[i] || {}).keep) k.items.push(i); }); }
+    } catch (e) {}
+  }
+  k.items = k.items || [];
+  return k;
+}
+function saveKeep() { try { localStorage.setItem("tour.game.keep", JSON.stringify(KEEP)); } catch (e) {} }
+// 장을 시작할 때 이어지는 물건을 가방에 넣고, 모습은 모든 장이 같게
+function joinKeep() {
+  KEEP.items.forEach(function (i) { if (ITEMS[i] && !has(i)) st.items.push(i); });
+  if (KEEP.look) st.look = KEEP.look; else { KEEP.look = st.look; saveKeep(); }
 }
 function has(item) { return st.items.indexOf(item) >= 0; }
 function addItem(item) {
+  var it = ITEMS[item] || {};
   if (!has(item)) st.items.push(item);
-  if ((ITEMS[item] || {}).total) st.counts[item] = (st.counts[item] || 0) + 1;   // 여러 개 모으는 아이템 (예: 사탕)
+  if (it.keep && KEEP.items.indexOf(item) < 0) { KEEP.items.push(item); saveKeep(); }
+  if (it.total) st.counts[item] = (st.counts[item] || 0) + 1;   // 여러 개 모으는 아이템 (예: 사탕, 별조각)
   updateBag(); emit("get:" + item);
+  if (it.total && st.counts[item] >= it.total) emit("all:" + item);
 }
 function findKey(f) { return f.map + ":" + f.x + "," + f.y; }
 function dropItem(item) { st.items = st.items.filter(function (i) { return i !== item; }); updateBag(); }

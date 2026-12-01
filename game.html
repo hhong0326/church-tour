@@ -146,7 +146,8 @@ button { font: inherit; color: inherit; cursor: pointer;
 .big { border: 0; border-radius: 12px; padding: 16px; font-size: 16px; text-decoration: none; display: block; }
 .card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .card a.link { color: var(--text-2); font-size: 14px; padding: 12px 0; }
-#lookBtns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+#lookBtns, #chapBtns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+#chapBtns .pill { min-width: 80px; font-size: 16px; }
 /* 게임 이름(series)만 도트 글꼴 갈무리11 굵게 (SIL OFL, https://galmuri.quiple.dev). 못 받으면 바탕체로 */
 @font-face { font-family: Galmuri11; font-weight: 700; font-display: swap;
   src: url("https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/Galmuri11-Bold.woff2") format("woff2"); }
@@ -226,6 +227,7 @@ button { font: inherit; color: inherit; cursor: pointer;
     <h1 id="tTitle"></h1>
     <p class="chap" id="tChap" hidden></p>
     <p class="sub" id="tSub"></p>
+    <div id="chapBtns" hidden aria-label="장 고르기"></div>
     <div id="lookBtns" aria-label="내 모습 고르기">
       <button class="pill" id="styleBtn" type="button">머리 모양</button>
       <button class="pill" id="hairBtn" type="button">머리 색</button>
@@ -255,12 +257,18 @@ button { font: inherit; color: inherit; cursor: pointer;
 </div>
 
 <script src="config.js"></script>
+<script src="chapters/ch1.js"></script>
+<script src="chapters/ch2.js"></script>
 <script src="game/core.js"></script>
 <script src="game/art.js"></script>
 <script src="game/world.js"></script>
 <script src="game/view.js"></script>
 <script src="game/play.js"></script>
 <script src="game/battle.js"></script>
+<script src="game/mini.js"></script>
+<script src="game/planeshot.js"></script>
+<script src="game/starpuzzle.js"></script>
+<script src="game/stagelight.js"></script>
 <script src="game/net.js"></script>
 <script src="game/input.js"></script>
 <script src="game/sound.js"></script>

@@ -9,7 +9,7 @@
   예외: 도트 게임의 "함께하기" 서버(`server/`, Cloudflare Worker). 위치, 인사, 짧은 한마디(채팅 말풍선)만 주고받고 저장하지 않는다. 없어도 게임이 동작해야 한다.
 - `index.html` 은 모든 교회가 같이 쓰는 엔진이다. 특정 교회의 이름, 문구, 좌표, 사진 경로를 넣지 않는다.
   예외: 맨 위의 공유 미리보기(`og:`) 메타 태그. 미리보기 수집기는 JS 를 실행하지 않아 `config.js` 로 뺄 수 없다.
-- 교회별 내용은 `config.js` 와 `photos/` 에만 둔다. 새 기능은 `config.js` 에서 켜고 끌 수 있게 만들고, 설정이 없어도 동작하는 기본값을 둔다.
+- 교회별 내용은 `config.js`, `chapters/`(도트 게임 장마다 사람·대사·미션), `photos/` 에만 둔다. 새 기능은 `config.js` 에서 켜고 끌 수 있게 만들고, 설정이 없어도 동작하는 기본값을 둔다.
 - 소리는 Web Audio 로 합성한다. 음원 파일, 찬양 가사를 저장소에 넣지 않는다. 곡은 저작권이 끝난 것만 넣는다.
 - 사진에 사람 얼굴이 보이면 올리기 전에 사용자에게 알린다.
 - 화면 문구는 한국어, 처음 교회에 오는 사람이 읽는다고 생각하고 쓴다.
@@ -49,7 +49,10 @@ python3 -m http.server 8000
 
 ## 도트 게임 (game.html 은 화면 틀, 코드는 game/ 에 나눠 둠)
 빌드 없이 `<script src>` 로 차례대로 불러오고, 파일끼리는 전역 변수와 함수로 이어진다. 새 파일은 game.html 아래쪽 목록에 순서를 지켜 넣는다(불러올 때 바로 실행되는 코드는 앞 파일 것만 쓸 수 있다).
-`core.js`(설정, 공통 값) → `art.js`(도트 그림) → `world.js`(지도, 상태, 저장) → `view.js`(그리기) → `play.js`(걷기, 대화, 미션, 가방, 투어 띄우기) → `battle.js`(만남) → `net.js`(함께하기) → `input.js`(조작) → `sound.js`(소리) → `main.js`(첫 화면, 시작). 새 미니게임은 `game/` 에 파일 하나로 만든다.
+`config.js` → `chapters/ch*.js`(장 내용) → `core.js`(설정, 공통 값) → `art.js`(도트 그림) → `world.js`(지도, 장, 상태, 저장) → `view.js`(그리기) → `play.js`(걷기, 대화, 미션, 가방, 투어 띄우기) → `battle.js`(만남) → `mini.js`(미니게임 틀) → `planeshot.js`·`starpuzzle.js`·`stagelight.js` → `net.js`(함께하기) → `input.js`(조작) → `sound.js`(소리) → `main.js`(첫 화면, 장 고르기, 시작). 새 미니게임은 `game/` 에 파일 하나로 만든다.
+- 장: `applyChapter`(장 내용을 G 에 합치고 사람을 지도에 놓음, `onChapter` 로 만남·음악 갱신), 저장 `saveKey`(장마다 `tour.game.ch1`), 장을 넘는 것 `KEEP`/`joinKeep`(모습, `keep: true` 아이템), 조건 `evAll`, 나오기 `visible`(show)
+- 할 일과 살펴보기: `runAct`(acts: say → choose/game → get, emit → done), `findAt`/`gotFind`(after, need, game), `spotAt`(거울 같은 칸)
+- 미니게임: `startMini`/`endMini`/`miniAgain`(mini.js, `#battle` 틀을 빌려 씀), `MINI.planeshot`, `MINI.starpuzzle`, `MINI.stagelight`
 - 그림(art.js): `TILE`(바닥, 벽), `THING`(악기, 물건), `personImg`(사람 16x16 도트, `POSE`, 머리 모양 `HAIR`, 치마·아이)
 - 지도, 움직임: `maps`, `stairsAt`(world.js), `walkable`, `tryMove`(play.js), `tick`, `draw`(view.js)
 - 살펴보기, 대화, 고르기 창: `interact`, `talk`/`advance`, `openMenu`/`menuPick` (엘리베이터 `elevatorMenu`, 카페 음료 `cafeMenu`)

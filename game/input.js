@@ -5,6 +5,7 @@
 /* ---------- 조작: 방향 패드, A, 키보드 ---------- */
 function press(d) {
   if (!$("menu").hidden) return menuMove(d);
+  if (B && B.mini && !$("battle").hidden) { if ($("dialog").hidden && B.mini.dir) B.mini.dir(d, B); return; }   // 미니게임 안에서는 방향 버튼을 그 놀이에 넘긴다
   if (held.indexOf(d) < 0) held.push(d);
   if (!P.moving && !busy()) tryMove(d);   // 짧게 톡 눌러도 한 칸은 움직이게, 바로 출발
 }

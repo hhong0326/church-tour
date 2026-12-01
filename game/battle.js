@@ -4,6 +4,7 @@
 
 /* ---------- 만남: 길을 가다 아이가 튀어나오면, 퀴즈와 종이비행기로 친해지기 (config 의 encounters) ---------- */
 var ENC = G.encounters || [], B = null, bctx = $("bCv").getContext("2d");
+onChapter.push(function () { ENC = G.encounters || []; });
 function encById(id) { return ENC.filter(function (e) { return e.id === id; })[0]; }
 function encCall(e) { return e.call || e.name; }
 // 한 번 만난 아이는 stay 자리에 서 있고, 말을 걸면 다시 놀 수 있다
@@ -38,13 +39,14 @@ function startBattle(e, first) {
   $("cv").classList.add("flash"); setTimeout(go, 620);
 }
 function bHud() {
+  if (B.mini) { $("bInfo").textContent = B.info || ""; return; }   // 미니게임(game/mini.js)에는 친해지기 칸이 없다
   var n = st.bond[B.e.id] || 0, max = B.e.hearts || 3, h = $("bHeart"); h.textContent = "";
   for (var i = 0; i < max; i++) { var c = document.createElement("i"); if (i < n) c.className = "on"; h.appendChild(c); }
   $("bBond").setAttribute("aria-label", "친해지기 " + n + "/" + max);
   $("bInfo").textContent = B.info || "";
 }
 function battleMenu() {
-  if (!B) return;
+  if (!B || B.mini) return;
   var e = B.e, items = [];
   B.mode = "idle"; B.info = ""; bHud();
   if (e.quiz && e.quiz.length) items.push({ label: "성경 골든벨", pick: quiz });
@@ -101,6 +103,7 @@ function planeStart() {
 }
 function needle() { var p = ((performance.now() - B.aimT) / 900) % 2; return p < 1 ? p : 2 - p; }
 function battleA() {
+  if (B.mini) return B.mini.a && B.mini.a(B);
   if (B.mode === "fold") {
     B.folds++; blip();
     if (B.folds < 3) B.info = "A 를 세 번 눌러 종이를 접어요 (" + B.folds + "/3)";
@@ -133,14 +136,19 @@ function bFlag(d, col) {
   var x = Math.round(PX0 + d * PXM);
   bctx.fillStyle = "#2a2420"; bctx.fillRect(x, 54, 1, 10); bctx.fillStyle = col; bctx.fillRect(x + 1, 54, 5, 3);
 }
-function bDraw() {
-  var g = bctx, now = performance.now(), e = B.e;
+// 만남 화면과 미니게임의 바탕: 벽과 바닥
+function bRoom(g) {
   g.imageSmoothingEnabled = false;
   g.fillStyle = "#efe6d4"; g.fillRect(0, 0, 128, 72);
   g.fillStyle = "#a2937b"; g.fillRect(0, 0, 128, 3);
   g.fillStyle = "#d6c9b0"; g.fillRect(0, 40, 128, 6);
   g.fillStyle = "#dcd6c8"; g.fillRect(0, 46, 128, 26);
   g.fillStyle = "#cdc6b5"; g.fillRect(0, 46, 128, 1); for (var x = 0; x < 128; x += 16) g.fillRect(x, 47, 1, 25);
+}
+function bDraw() {
+  if (B.mini) return B.mini.draw(bctx, performance.now(), B);
+  var g = bctx, now = performance.now(), e = B.e;
+  bRoom(g);
   var plane = B.mode === "fold" || B.mode === "aim" || B.mode === "fly" || B.mode === "land";
   if (plane) for (var m = 5; m <= 20; m += 5) { g.fillStyle = "#b8ad97"; g.fillRect(Math.round(PX0 + m * PXM), 66, 1, 4); }
   if (plane && B.hj) bFlag(B.hj, "#e53935");
