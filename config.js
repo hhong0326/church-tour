@@ -271,9 +271,14 @@ window.TOUR = {
     ],
     items: {
       // 모든 장이 같이 쓰는 아이템. 장마다 쓰는 아이템은 chapters/ 의 items 에 둡니다
-      // icon: 가방 그림 (bible, coupon, ticket, candy, plane, star, box),  color: 겉 색
+      // icon: 가방 그림 (bible, coupon, ticket, candy, plane, star, light, box),  color: 겉 색
       // keep: true 면 장을 넘어 다음 장 가방에도 들어 있습니다 (1장에서 받은 비행기를 2장에서 씀)
       plane: { name: "하준이의 종이비행기", icon: "plane", desc: "아동부 하준이가 접어 준 종이비행기. 친구가 된 선물이에요", keep: true },
+      // total 이 있으면 여러 개를 모으는 아이템 (가방에 3/6 처럼 나옴). 숨은 곳은 장의 finds 에 적고, 가끔 반짝입니다
+      // 1장에서 모은 말랑 캔디는 4장(부활절, 바깥 전도)에서 씁니다. 개수와 찾은 곳도 장을 넘어 이어집니다
+      // 2장 끝에 바울이 주는 작은 조명. 3장의 어두운 곳에서 켜면 바로 앞이 보입니다
+      light: { name: "바울의 작은 조명", desc: "리허설 때 쓰던 손전등. 어두운 곳에서 켜면 바로 앞이 보여요", icon: "light", keep: true },
+      candy: { name: "말랑 캔디", desc: "교회 곳곳에 숨어 있는 달콤한 캔디. 부활절에 나눌 거예요", icon: "candy", color: "#e8506a", total: 6, doneText: "말랑 캔디 6개를 모두 찾았어요! 대단해요", keep: true },
     },
     look: { h: "의자를 살펴봤어요. 아무것도 없어요.", b: "책이 가득 꽂혀 있어요.", t: "탁자 위에는 아무것도 없어요.",
       M: "커다란 거울이에요. 율동 연습할 때 모습을 비춰 봐요.", v: "큰 스크린이에요. 예배 때 화면이 나와요.", m: "오케스트라 악기를 넣어 두는 수납장이에요.", P: "탁구대예요. 라켓과 공이 올려져 있어요.",

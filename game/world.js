@@ -102,24 +102,29 @@ function loadKeep() {
     k = { items: [] };
     try {
       var old = JSON.parse(localStorage.getItem("tour.game2") || "null");
-      if (old && old.st) { k.look = old.st.look; (old.st.items || []).forEach(function (i) { if ((G.items[i] || {}).keep) k.items.push(i); }); }
+      if (old && old.st) {
+        k.look = old.st.look; k.counts = {}; k.found = {};
+        (old.st.items || []).forEach(function (i) { if ((G.items[i] || {}).keep) { k.items.push(i); if (old.st.counts && old.st.counts[i]) k.counts[i] = old.st.counts[i]; } });
+        Object.keys(old.st.found || {}).forEach(function (key) { k.found[key] = true; });
+      }
     } catch (e) {}
   }
-  k.items = k.items || [];
+  k.items = k.items || []; k.counts = k.counts || {}; k.found = k.found || {};   // found: 이어지는 물건을 찾은 곳 (다시 나오지 않게)
   return k;
 }
 function saveKeep() { try { localStorage.setItem("tour.game.keep", JSON.stringify(KEEP)); } catch (e) {} }
 // 장을 시작할 때 이어지는 물건을 가방에 넣고, 모습은 모든 장이 같게
 function joinKeep() {
   KEEP.items.forEach(function (i) { if (ITEMS[i] && !has(i)) st.items.push(i); });
+  Object.keys(KEEP.counts).forEach(function (i) { st.counts[i] = Math.max(st.counts[i] || 0, KEEP.counts[i]); });
   if (KEEP.look) st.look = KEEP.look; else { KEEP.look = st.look; saveKeep(); }
 }
 function has(item) { return st.items.indexOf(item) >= 0; }
 function addItem(item) {
   var it = ITEMS[item] || {};
   if (!has(item)) st.items.push(item);
-  if (it.keep && KEEP.items.indexOf(item) < 0) { KEEP.items.push(item); saveKeep(); }
   if (it.total) st.counts[item] = (st.counts[item] || 0) + 1;   // 여러 개 모으는 아이템 (예: 사탕, 별조각)
+  if (it.keep) { if (KEEP.items.indexOf(item) < 0) KEEP.items.push(item); if (it.total) KEEP.counts[item] = st.counts[item]; saveKeep(); }
   updateBag(); emit("get:" + item);
   if (it.total && st.counts[item] >= it.total) emit("all:" + item);
 }

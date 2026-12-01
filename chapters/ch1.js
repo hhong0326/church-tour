@@ -13,8 +13,6 @@
   intro: ["방향 버튼으로 걸어 다니고, 사람이나 물건 앞에서 A 를 눌러 보세요.", "오늘 3층에서 시온이에게 속상한 일이 생겼대요…"],
   items: {
     bible: { name: "시온이의 성경책", desc: "앞장에 '시온' 이라고 적힌 작은 파란 성경책", icon: "bible", color: "#2f5fae" },
-    // total 이 있으면 여러 개를 모으는 아이템 (가방에 3/6 처럼 나옴). 숨은 곳은 finds 에 적고, 가끔 반짝입니다
-    candy: { name: "말랑 캔디", desc: "교회 곳곳에 숨어 있는 달콤한 캔디", icon: "candy", color: "#e8506a", total: 6, doneText: "말랑 캔디 6개를 모두 찾았어요! 대단해요" },
     coupon: { name: "커피 쿠폰", icon: "coupon", desc: "예:ON 카페에서 실제 음료 교환권으로 바꿀 수 있어요" },
   },
   quests: [

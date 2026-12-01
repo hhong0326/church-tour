@@ -85,12 +85,14 @@ function interact() {
 // 아직 찾지 않은 물건. after 일이 있어야 보인다 (예: 거울을 본 뒤에야 테이블 밑 조각이 보임)
 function findAt(map, x, y) {
   return (G.finds || []).filter(function (f) {
-    if (f.map !== map || f.x !== x || f.y !== y || st.found[findKey(f)] || !evAll(f.after)) return false;
+    if (f.map !== map || f.x !== x || f.y !== y || st.found[findKey(f)] || KEEP.found[findKey(f)] || !evAll(f.after)) return false;
     return (ITEMS[f.item] || {}).total || (!has(f.item) && !st.ev["get:" + f.item]);
   })[0];
 }
 function gotFind(f) {
-  st.found[findKey(f)] = true; addItem(f.item);
+  st.found[findKey(f)] = true;
+  if ((ITEMS[f.item] || {}).keep) { KEEP.found[findKey(f)] = true; saveKeep(); }   // 장을 넘는 물건은 다른 장에서 다시 나오지 않게
+  addItem(f.item);
   var it = ITEMS[f.item] || {}, n = st.counts[f.item] || 0;
   if (it.total) toast(n >= it.total ? (it.doneText || it.name + " 을(를) 모두 모았어요!") : it.name + " " + n + "/" + it.total, f.item);
   else toast(it.name + " 을(를) 얻었어요!", f.item);

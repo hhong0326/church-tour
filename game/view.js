@@ -49,7 +49,7 @@ function draw() {
   var tw = performance.now() / 1000;
   // 장의 spots 중 sparkle 이 있는 곳(예: 거울)도 아직 안 봤으면 반짝인다. 키 큰 물건(트리) 위에 숨은 것은 꼭대기에서
   (G.finds || []).forEach(function (f, i) {
-    if (f.map !== m.id || !(ITEMS[f.item] || {}).total || st.found[findKey(f)] || !evAll(f.after)) return;
+    if (f.map !== m.id || !(ITEMS[f.item] || {}).total || st.found[findKey(f)] || KEEP.found[findKey(f)] || !evAll(f.after)) return;
     var tall = objAt(m, f.x, f.y), up = tall && TALL[tall.sprite] ? 1 : 0;
     sparkle(f.x, f.y - up, tw + i * 0.7);
   });
