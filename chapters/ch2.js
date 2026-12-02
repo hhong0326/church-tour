@@ -12,9 +12,13 @@
   var ZION = { hair: "#3b2a20", shirt: "#7fb3d5", kid: true };
   var HAJUN = { hair: "#1c1c1c", shirt: "#222228", pants: "#2c3446", shoes: "#d32f2f", accent: "#e53935", kid: true };
   // 시온이: 조각을 직접 주지 않고, 3층 창가에서 반짝이는 걸 봤다고 알려 준다 (조각을 쥔 사람은 처음 온 아이 하나뿐).
-  // 3층에 있다가 새 친구와 함께 무대로 옮겨 가므로 두 자리 모두 같은 할 일
+  // 3층에 있다가 새 친구와 함께 무대로 옮겨 간다. 무대에서 듣게 되면 대사가 달라야 해서 ZION_STAGE 를 따로 둔다 (일 이름은 같다)
+  var ZION_HINT = ["반짝반짝하는 창문 밑이에요. 저는 키가 작아서 손이 안 닿았어요."];
+  var ZION_STAGE = [{ after: "talk:paul", emit: "star:zion",
+    say: ["새 친구랑 같이 왔어요! 제가 먼저 인사했어요.", "아 참, 별조각이요? 아까 3층 카페 창가에서 뭔가 반짝이는 걸 봤어요."].concat(ZION_HINT),
+    then: ["새 친구랑 같이 왔어요!", "제가 먼저 인사했더니 살짝 웃었어요!"] }];
   var ZION_ACTS = [{ after: "talk:paul", emit: "star:zion",
-    say: ["별조각이요? 아! 아까 3층 카페 창가에서 뭔가 반짝이는 걸 봤어요.", "반짝반짝하는 창문 밑이에요. 저는 키가 작아서 손이 안 닿았어요."],
+    say: ["별조각이요? 아! 아까 3층 카페 창가에서 뭔가 반짝이는 걸 봤어요."].concat(ZION_HINT),
     done: ["근데요, 3층 구석에 처음 온 아이가 혼자 앉아 있어요.", "제가 먼저 인사해 볼게요. 같이 가 줄래요?"],
     then: ["제가 먼저 인사했더니 살짝 웃었어요!"] }];
 
@@ -60,7 +64,7 @@
       // 3층 카페 창가: 시온이가 알려 준 뒤에 보인다
       { map: "3f", x: 14, y: 10, item: "star", after: "star:zion", say: ["창가를 살펴봤어요.", "창문 밑에 반짝이는 별조각이 떨어져 있어요!"] },
       // 4층 교회 입구 큰 트리 꼭대기: 1장에서 받은 종이비행기로 맞혀 떨어뜨린다
-      { map: "4f", x: 4, y: 18, item: "star", need: "plane", game: "planeshot",
+      { map: "4f", x: 4, y: 18, item: "star", need: "plane", game: "planeshot", emit: "star:tree",
         needSay: ["트리 꼭대기에 별조각이 걸려 있어요!", "너무 높아서 손이 안 닿아요. 뭔가 날려서 맞히면 좋을 텐데…"],
         say: ["트리 꼭대기에 별조각이 걸려 있어요!", "하준이가 준 종이비행기로 맞혀 볼까요?"] },
       // 5층 연습실: 거울에 비친 테이블 밑 (거울을 본 뒤에야 보인다)
@@ -84,6 +88,8 @@
       { map: "4f", type: "sign", sprite: "bigstar", x: 11, y: 1, show: { after: "star:lit" }, say: ["다시 빛나는 베들레헴 별이에요.", "맨 위 조각은 새 친구가 끼웠어요."] },
       { map: "4f", type: "person", id: "paul", x: 11, y: 4, dir: "down", name: "바울", look: PAUL, invite: true,
         say: ["아, 큰일 났어요! 저는 연극팀 팀장 바울이에요.", "발표회 무대에 달 베들레헴 별이 다섯 조각으로 부서져 버렸어요.", "조각들이 교회 여기저기로 흩어졌나 봐요. 12월 25일 발표회 전까지 꼭 찾아야 해요!", "같이 찾아 주실래요? 네 조각을 모아 주세요."],
+        // 처음 온 아이를 먼저 데려왔으면 "누가 주워 갔대요" 가 어색하므로 다른 말을 한다
+        sayIf: [{ after: "go:newkid", before: "all:star", say: ["새 친구가 마지막 조각을 가져왔어요!", "이제 나머지 네 조각만 찾으면 돼요. 3층, 4층, 5층 구석구석 살펴봐 주세요. 높은 곳도요!"] }],
         sayAt: {
           "1": ["별조각은 네 개만 찾아 주세요. 마지막 하나는… 누가 주워 갔대요.", "3층, 4층, 5층 구석구석 살펴봐 주세요. 높은 곳도요!"],
           "2": ["네 조각 다 모았네요! 그런데 맨 위 조각 하나가 없어요.", "3층 구석에 처음 온 아이가 반짝이는 걸 들고 있었대요."],
@@ -102,7 +108,7 @@
       { map: "4f", type: "person", id: "newkid", x: 13, y: 4, dir: "down", name: "새 친구", look: KID, show: { after: "go:newkid" },
         say: ["여기 무대, 생각보다 크네요.", "…저도 연극에 나와도 돼요?"],
         sayAt: { "done": ["다음 주일에도 와도 돼요?", "이제 아는 사람이 생겼으니까요."] } },
-      { map: "4f", type: "person", id: "zion", x: 14, y: 4, dir: "down", name: "시온", look: ZION, show: { after: "go:newkid" }, acts: ZION_ACTS,
+      { map: "4f", type: "person", id: "zion", x: 14, y: 4, dir: "down", name: "시온", look: ZION, show: { after: "go:newkid" }, acts: ZION_STAGE,
         say: ["새 친구랑 같이 왔어요!"] },
       { map: "4f", type: "person", id: "pastor", x: 8, y: 3, dir: "down", name: "목사님", look: { hair: "#3b3b3b", shirt: "#1f2a44" },
         say: ["메리 크리스마스! 성탄의 기쁨이 함께하길 축복합니다.", "발표회 준비가 한창이네요."],
@@ -115,7 +121,11 @@
       // 4층 교회 입구: 큰 트리 (꼭대기에 별조각), 하준이, 안내 집사님
       { map: "4f", type: "sign", sprite: "tree", x: 4, y: 18, say: ["본당 입구의 커다란 성탄 트리예요."] },
       { map: "4f", type: "person", id: "hajun", x: 3, y: 20, dir: "up", name: "하준", look: HAJUN,
-        say: ["종이비행기면 충분할 것 같은데…"] },
+        say: ["종이비행기면 충분할 것 같은데…"],
+        // 트리 꼭대기 조각을 비행기로 떨어뜨린 뒤에는 다른 말을 한다
+        acts: [{ after: "star:tree", emit: "cheer:hajun",
+          say: ["와, 봤어요! 종이비행기가 꼭대기에 딱 맞았어요!", "거봐요, 종이비행기면 충분하다고 했잖아요."],
+          then: ["그 비행기, 제가 접어 준 거 맞죠?", "발표회 날에도 하나 접어 올게요!"] }] },
       { map: "4f", type: "person", id: "guide", x: 10, y: 20, dir: "down", name: "안내 집사님", look: { hair: "#6b6b6b", shirt: "#2f6f4f" },
         say: ["메리 크리스마스! 성탄 발표회 준비로 다들 바빠요.", "입구 트리 예쁘죠? 그런데 꼭대기에 뭔가 걸려 있네요…"],
         sayAt: { "done": ["발표회 날 입구에서 기다릴게요!"] } },
@@ -125,7 +135,8 @@
       { map: "3f", type: "person", id: "zion", x: 3, y: 12, dir: "down", name: "시온", look: ZION, show: { before: "go:newkid" }, acts: ZION_ACTS,
         say: ["메리 크리스마스! 저 시온이에요.", "성경책 찾아 주셨던 거 아직 기억해요!"] },
       { map: "3f", type: "person", id: "friend", x: 10, y: 8, dir: "left", name: "교회 친구", look: { hair: "#8a5a2b", shirt: "#c0392b", style: "long", skirt: true },
-        say: ["3층에도 성탄 장식을 했어요!", "구석에 처음 온 아이가 혼자 앉아 있던데… 누가 말 걸어 주면 좋겠어요."] },
+        say: ["3층에도 성탄 장식을 했어요!", "구석에 처음 온 아이가 혼자 앉아 있던데… 누가 말 걸어 주면 좋겠어요."],
+        sayIf: [{ after: "go:newkid", say: ["아까 구석에 있던 아이, 같이 무대에 갔다면서요?", "잘됐어요! 저도 발표회 때 인사해야겠어요."] }] },
       { map: "3f", type: "person", id: "newkid", x: 12, y: 13, dir: "left", name: "처음 온 아이", look: KID, show: { before: "go:newkid" },
         say: ["……", "(아이가 혼자 앉아 무언가를 꼭 쥐고 있어요.)"],
         acts: [{ after: "talk:paul", emit: "go:newkid",

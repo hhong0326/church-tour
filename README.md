@@ -66,9 +66,10 @@
 - `items`, `quests`, `finds`, `encounters`: 위와 같은 형식. `config.js` 의 `items` 는 모든 장이 같이 씁니다
   - 아이템에 `keep: true` 를 달면 장을 넘어 다음 장 가방에도 들어 있습니다. 모으는 아이템은 개수와 찾은 곳도 이어집니다. 지금은 1장 종이비행기 → 2장 트리 꼭대기, 2장 바울의 작은 조명 → 3장 어두운 곳, 1장 말랑 캔디 → 4장 부활절 바깥 전도
   - `total` 이 있는 아이템을 다 모으면 `all:아이템` 일이 생겨 미션 조건으로 쓸 수 있습니다 (`until: "all:star"`)
-- `finds` 에 더 쓸 수 있는 것: `after`(이 일이 있은 뒤에야 보임), `need`·`needSay`(이 아이템이 없으면 그 말만), `game`·`gameOpt`(미니게임을 이겨야 얻음), `got`(얻은 뒤 한마디)
+- `finds` 에 더 쓸 수 있는 것: `after`(이 일이 있은 뒤에야 보임), `need`·`needSay`(이 아이템이 없으면 그 말만), `game`·`gameOpt`(미니게임을 이겨야 얻음), `got`(얻은 뒤 한마디), `emit`(얻은 일을 기억. 사람의 `acts` 에서 `after` 로 받아 대사를 바꿈)
 - `spots`: 물건이 없는 칸을 살펴볼 때의 말과 일 (`say`, `emit`, `after`, `sparkle: true` 면 반짝임). 예: 거울을 보면 `look:mirror`
 - 사람의 `acts`: `after` 일이 다 있었고 아직 안 한 할 일 중 첫 번째를 합니다. `say` → `choose`(고르기, `ok: true` 인 답만 진행) 또는 `game`(미니게임) → `drop` 쓴 아이템 빼기, `get` 아이템, `emit` 일 → `done` 대사. 다 한 뒤 다시 말을 걸면 `then`
+- 사람의 `sayIf: [{ after, before, say }]`: `after` 일이 있은 뒤, `before` 일이 있기 전에만 하는 말. 미션 순서를 앞질렀을 때 어긋나는 대사를 바로잡을 때 씁니다 (예: 처음 온 아이를 먼저 데려왔을 때의 바울)
 - 사람의 `show: { after, before }`: 그 사이에만 나옵니다 (예: 새 친구가 3층에서 사라지고 무대에 나타남)
 - `invite`: 이 장의 초대장 (없으면 맨 위 `invite`), `cafeNeed`: 쿠폰 없이 카페에 갔을 때 말
 - `theme: "christmas"`: 창문에 성탄 장식과 꼬마전구

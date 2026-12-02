@@ -94,6 +94,7 @@ function gotFind(f) {
   st.found[findKey(f)] = true;
   if ((ITEMS[f.item] || {}).keep) { KEEP.found[findKey(f)] = true; saveKeep(); }   // 장을 넘는 물건은 다른 장에서 다시 나오지 않게
   addItem(f.item);
+  if (f.emit) emit(f.emit);   // 찾은 일을 기억해 두면 사람 대사를 바꿀 수 있다 (예: 트리 조각을 얻은 뒤의 하준이)
   var it = ITEMS[f.item] || {}, n = st.counts[f.item] || 0;
   if (it.total) toast(n >= it.total ? (it.doneText || it.name + " 을(를) 모두 모았어요!") : it.name + " " + n + "/" + it.total, f.item);
   else toast(it.name + " 을(를) 얻었어요!", f.item);
@@ -131,7 +132,9 @@ function useObject(o) {
     }
     // 할 일을 마친 뒤 다시 말을 걸면, 마지막으로 마친 할 일의 then 대사
     var then = (o.acts || []).filter(function (a) { return a.then && a.emit && st.ev[a.emit]; }).pop();
-    var lines = (o.sayAt && (done ? o.sayAt.done : o.sayAt[String(st.q)])) ||
+    // sayIf: 어떤 일이 있은 뒤(after), 다른 일이 있기 전(before)에만 하는 말. 미션 순서를 앞질렀을 때 어긋나는 대사를 바로잡는다
+    var si = (o.sayIf || []).filter(function (s) { return evAll(s.after) && !(s.before && st.ev[s.before]); })[0];
+    var lines = (si && si.say) || (o.sayAt && (done ? o.sayAt.done : o.sayAt[String(st.q)])) ||
       (then && then.then) || (gv && st.given[o.id] && o.sayAfter) || o.say || ["..."];
     return talk(o.name || "", lines, function () {
       emit("talk:" + o.id);
