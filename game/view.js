@@ -107,10 +107,11 @@ function draw() {
   });
   // 어두운 곳: 칸마다 덮는다. 작은 조명(light)이 있으면 내 둘레만 보인다
   if ((G.dark || []).some(function (d) { return d.map === m.id; })) {
-    var lamp = has("light") ? 2.2 : 0;
+    var lampOn = function (d) { return has(d.need || "light") && (!d.emit || st.ev[d.emit]); };   // 통로를 지나며 켠 뒤부터
     for (var yy = 0; yy <= VH + 1; yy++) for (var xx = 0; xx <= VW + 1; xx++) {
       var tx2 = x0 + xx, ty2 = y0 + yy;
-      if (!darkAt(m.id, tx2, ty2)) continue;
+      var dz = darkAt(m.id, tx2, ty2); if (!dz) continue;
+      var lamp = lampOn(dz) ? 2.2 : 0;
       var dd = Math.sqrt((tx2 - px) * (tx2 - px) + (ty2 - py) * (ty2 - py));
       var al = dd < lamp - 0.9 ? 0 : dd < lamp ? 0.5 : dd < lamp + 1 && lamp ? 0.8 : 0.94;
       if (al) { ctx.fillStyle = "rgba(10,10,20," + al + ")"; ctx.fillRect(ox + xx * TS, oy + yy * TS, TS, TS); }

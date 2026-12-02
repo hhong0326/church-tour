@@ -27,8 +27,11 @@ function arrived() {
   var z = (G.soon || []).filter(function (s) { return inBox(s, P.map, P.x, P.y); })[0];
   if (z) { held = []; return talk("", z.say || ["여기는 지금 준비 중이에요."], function () { P.x = P.fx; P.y = P.fy; P.dir = BACK[P.dir]; save(); }); }
   // 어두운 곳에 처음 들어서면 한마디 (예: 작은 조명을 켰어요)
-  var dk = darkAt(P.map, P.x, P.y);
-  if (dk && dk.emit && !st.ev[dk.emit]) { held = []; emit(dk.emit); save(); return talk("", dk.say || [], checkEncounter); }
+  // door 가 있으면 그 칸(통로)을 지날 때, 없으면 어두운 칸에 들어설 때. 그때부터 조명이 켜진다
+  var dk = (G.dark || []).filter(function (d) {
+    return d.emit && !st.ev[d.emit] && !(d.until && st.ev[d.until]) && (!d.need || has(d.need)) && inBox(d.door || d, P.map, P.x, P.y);
+  })[0];
+  if (dk) { held = []; emit(dk.emit); save(); return talk("", dk.say || [], checkEncounter); }
   checkEncounter();
 }
 function useStairs(sx) {
@@ -158,7 +161,10 @@ function runSpot(sp) {
     save();
     talk(sp.who || "", sp.done || [], function () { if (sp.invite && st.q >= QUESTS.length) showInvite(); });
   }
-  talk("", sp.say || [], function () { if (sp.game) return startMini(sp.game, finish, sp.gameOpt); finish(); });
+  // games: [{ game, gameOpt }, ...] 이면 미니게임 여럿을 차례로 (3장: 송구영신 장면 → 표어 맞추기)
+  var list = sp.games || (sp.game ? [{ game: sp.game, gameOpt: sp.gameOpt }] : []);
+  function next(i) { if (i >= list.length) return finish(); startMini(list[i].game, function () { next(i + 1); }, list[i].gameOpt); }
+  talk("", sp.say || [], function () { next(0); });
 }
 // 지금 찾아야 하는 물건이 이 층에 있으면, 살펴본 곳이 얼마나 가까운지 알려 준다 (finds 의 hint: [먼 곳, 가까운 곳, 바로 옆])
 function hintFor(x, y) {
