@@ -119,6 +119,24 @@ function joinKeep() {
   Object.keys(KEEP.counts).forEach(function (i) { st.counts[i] = Math.max(st.counts[i] || 0, KEEP.counts[i]); });
   if (KEEP.look) st.look = KEEP.look; else { KEEP.look = st.look; saveKeep(); }
 }
+// 장을 처음부터 하면 그 장에서 받는 이어지는 물건도 비운다 (장의 finds, 사람의 acts·give, 만남의 reward 에서 받는 것)
+function chapterGets(ch) {
+  var out = {};
+  (ch.finds || []).forEach(function (f) { out[f.item] = true; });
+  (ch.people || []).forEach(function (p) {
+    if (p.give && p.give.get) out[p.give.get] = true;
+    (p.acts || []).forEach(function (a) { if (a.get) out[a.get] = true; });
+  });
+  (ch.encounters || []).forEach(function (e) { if (e.reward) out[e.reward] = true; });
+  return out;
+}
+function clearKeep(ch) {
+  var gets = chapterGets(ch);
+  KEEP.items = KEEP.items.filter(function (i) { return !gets[i]; });
+  Object.keys(gets).forEach(function (i) { delete KEEP.counts[i]; });
+  (ch.finds || []).forEach(function (f) { delete KEEP.found[findKey(f)]; });
+  saveKeep();
+}
 function has(item) { return st.items.indexOf(item) >= 0; }
 function addItem(item) {
   var it = ITEMS[item] || {};

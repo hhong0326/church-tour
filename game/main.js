@@ -51,7 +51,7 @@ $("hairBtn").addEventListener("click", function () { lookSet("hair", nextOf(HAIR
 $("shirtBtn").addEventListener("click", function () { lookSet("shirt", nextOf(SHIRTS, st.look.shirt)); });
 $("skirtBtn").addEventListener("click", function () { lookSet("skirt", !st.look.skirt); });
 function begin(fresh) {
-  if (fresh) { var look = st.look; st = freshState(); st.look = look; joinKeep(); }
+  if (fresh) { var look = st.look; clearKeep(CH); st = freshState(); st.look = look; joinKeep(); }   // 이 장에서 받은 물건은 가방에서 비움
   if (!fresh && saved && maps[saved.map]) { P.map = saved.map; P.x = saved.x; P.y = saved.y; P.dir = saved.dir || "down"; }
   else { P.map = S0.map; P.x = S0.x; P.y = S0.y; P.dir = S0.dir || "down"; }
   $("title").hidden = true; audio();
