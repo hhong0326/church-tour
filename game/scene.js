@@ -3,7 +3,8 @@
 //   cast: { 아이디: { name, look, x } }   무대 위 자리 x (0~128)
 //   steps: [{ in: 아이디(나옴), who: 말하는 사람 이름, say: [대사], fx: 효과 }]
 //   fx: "dark"(불 끄고 별만), "plane"(종이비행기가 별을 맞혀 기울어짐), "fix"(별을 바로 세우고 더 밝게),
-//       "ball"(탁구공 통통), "bow"(모두 나란히, 반짝임)
+//       "ball"(탁구공 통통), "bow"(모두 나란히, 반짝임), "count"(5, 4, 3, 2, 1 숫자와 소리), "newyear"(새해 불꽃)
+//   stage: "worship" 이면 커튼과 별 대신 십자가 벽 (3장 송구영신예배). title, tag 로 위쪽 이름을 바꾼다. 단계의 wait 는 대사 전 기다림(ms)
 // game.html 이 game/ 의 파일을 차례로 불러옵니다. 파일끼리는 전역 변수와 함수로 이어집니다
 "use strict";
 
@@ -12,6 +13,7 @@ MINI.scene = {
   start: function (B) {
     B.on = {}; B.k = -1; B.fx = {}; B.mode = "scene"; B.info = "";
     if (B.opt.title) $("bName").textContent = B.opt.title;
+    if (B.opt.tag) $("bTag").textContent = B.opt.tag;
     bHud(); this.next(B);
   },
   next: function (B) {
@@ -19,20 +21,55 @@ MINI.scene = {
     B.k++;
     if (B.k >= steps.length) return endMini(true);
     var s = steps[B.k], now = performance.now();
-    if (s.in) B.on[s.in] = now;
+    [].concat(s.in || []).forEach(function (id) { B.on[id] = now; });   // 여럿이 함께 나올 수도 있다
     if (s.fx) { B.fx[s.fx] = now; this.sound(s.fx); }
-    var wait = s.fx === "plane" ? 900 : s.in ? 400 : 0;
+    var wait = s.wait != null ? s.wait : s.fx === "plane" ? 900 : s.in ? 400 : 0;
     setTimeout(function () { if (B && B.mini === self) talk(s.who || "", s.say || [], function () { self.next(B); }); }, reduce ? 0 : wait);
   },
   sound: function (fx) {
     if (fx === "plane") whoosh();
     if (fx === "fix") ding();
     if (fx === "bow") fanfare();
+    if (fx === "count") { var c = audio(); if (c) [0, 1, 2, 3, 4].forEach(function (i) { beep(72, c.currentTime + i, 0.15, "pulse", 0.08); }); }
+    if (fx === "newyear") { fanfare(); var n = audio(); if (n) [0.4, 0.7, 1.1].forEach(function (t, i) { for (var j = 0; j < 5; j++) beep(96 - j * 2 - i, n.currentTime + t + j * 0.03, 0.04, "triangle", 0.05); }); }
     if (fx === "ball") { var a = audio(); if (a) [0, 0.35, 0.6, 0.78].forEach(function (t) { beep(91, a.currentTime + t, 0.04, "triangle", 0.12); }); }
+  },
+  // 사람들: 무대 자리 x 로 미끄러져 들어온다
+  people: function (g, now, B) {
+    var fx = B.fx, cast = B.opt.cast || {}, ids = Object.keys(cast).filter(function (id) { return B.on[id]; });
+    ids.forEach(function (id, i) {
+      var c = cast[id], t = Math.min(1, (now - B.on[id]) / 400), x = reduce ? c.x : c.x + (1 - t) * (c.x < 64 ? -30 : 30);
+      var hop = (fx.bow || fx.newyear) && !reduce ? Math.abs(Math.sin((now - (fx.newyear || fx.bow)) / 220 + i)) * 2 : 0;
+      g.drawImage(personImg(c.look, "down", 0), 0, 0, 16, 16, Math.round(x) - 12, 34 - hop, 24, 24);
+    });
+  },
+  // 송구영신예배: 십자가 벽, 강대상, 카운트다운 숫자, 새해 불꽃
+  worship: function (g, now, B, dark) {
+    var fx = B.fx;
+    g.fillStyle = "#c9b48e"; g.fillRect(61, 6, 6, 26); g.fillRect(53, 12, 22, 5);   // 십자가
+    g.fillStyle = "#d8c7a3"; g.fillRect(0, 46, 128, 26); g.fillStyle = "#c3b08a"; g.fillRect(0, 46, 128, 1);
+    if (dark && !fx.newyear) { g.fillStyle = "rgba(20,16,30," + (0.55 * dark) + ")"; g.fillRect(0, 0, 128, 72); }
+    this.people(g, now, B);
+    if (fx.count && !fx.newyear) {
+      var n = 5 - Math.floor((now - fx.count) / 1000);
+      if (n >= 1) {
+        g.font = "bold 24px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillStyle = "#2a2420"; g.fillText(String(n), 65, 23); g.fillStyle = "#f6cf4a"; g.fillText(String(n), 64, 22);
+      }
+    }
+    if (fx.newyear) {
+      var t = now - fx.newyear, cols = ["#f6cf4a", "#ff9fb2", "#9fd0ff", "#a5e3a0"];
+      [[30, 14], [98, 12], [64, 6], [16, 30], [112, 30]].forEach(function (p, i) {
+        var r = reduce ? 6 : ((t / 18 + i * 9) % 18);
+        g.fillStyle = cols[i % 4];
+        for (var a = 0; a < 8; a++) { var an = a * Math.PI / 4; g.fillRect(Math.round(p[0] + Math.cos(an) * r), Math.round(p[1] + Math.sin(an) * r), 2, 2); }
+      });
+    }
   },
   draw: function (g, now, B) {
     var fx = B.fx, dark = fx.dark ? Math.min(1, (now - fx.dark) / 600) : 0;
     bRoom(g);
+    if (B.opt.stage === "worship") return this.worship(g, now, B, dark);
     g.fillStyle = "#8b2a2a"; g.fillRect(0, 3, 10, 43); g.fillRect(118, 3, 10, 43);   // 무대 커튼
     g.fillStyle = "#e6bcac"; g.fillRect(0, 46, 128, 26); g.fillStyle = "#d3a594"; g.fillRect(0, 46, 128, 1);
     if (dark) { g.fillStyle = "rgba(20,16,30," + (0.62 * dark) + ")"; g.fillRect(0, 0, 128, 72); }

@@ -199,6 +199,18 @@ var ICON = {
     g.beginPath(); g.moveTo(8, 4); g.lineTo(12, 13); g.lineTo(4, 13); g.closePath(); g.fillStyle = col; g.fill();
     R(7, 7, 2, 2, "#fff6cf");
   },
+  // 말씀 카드: 작은 흰 카드에 글 줄 (color 로 테두리 띠 색)
+  card: function (R, g, col) {
+    col = col || "#7fa7d9";
+    R(2, 3, 12, 11, "#2a2420"); R(3, 4, 10, 9, "#fbf7ee"); R(3, 4, 10, 2, col);
+    R(5, 8, 6, 1, "#b9a98d"); R(5, 10, 4, 1, "#b9a98d");
+  },
+  // 표어 카드: 뒤집힌 금색 카드 (새해 첫 주일에 공개)
+  motto: function (R, g, col) {
+    col = col || "#e0ad4e";
+    R(1, 4, 14, 9, "#2a2420"); R(2, 5, 12, 7, col); R(3, 6, 10, 5, shade(col, 0.85));
+    R(7, 7, 2, 1, "#fbf7ee"); R(8, 8, 1, 1, "#fbf7ee"); R(7, 10, 2, 1, "#fbf7ee");
+  },
   box: function (R, g, col) { col = col || "#c9a271"; R(2, 4, 12, 10, "#2a2420"); R(3, 5, 10, 8, col); R(7, 5, 2, 8, shade(col, 0.7)); }
 };
 var iconCache = {};

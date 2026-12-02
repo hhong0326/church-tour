@@ -11,6 +11,9 @@ function busy() {
 function tryMove(d) {
   P.dir = d;
   var m = maps[P.map], nx = P.x + DX[d], ny = P.y + DY[d];
+  // 어두운 곳: 비출 것(need, 예: 바울의 작은 조명)이 없으면 들어가지 못한다
+  var dk = walkable(m, nx, ny) && darkAt(P.map, nx, ny);
+  if (dk && dk.need && !has(dk.need) && !darkAt(P.map, P.x, P.y)) { held = []; return talk("", dk.needSay || ["너무 어두워서 들어갈 수 없어요."], null); }
   if (walkable(m, nx, ny)) { P.fx = P.x; P.fy = P.y; P.x = nx; P.y = ny; P.moving = true; P.t = 0; P.step ^= 1; return; }
   if (tileAt(m, nx, ny) === "E") { held = []; elevatorMenu(); return; }
   bumpSound();
@@ -23,6 +26,9 @@ function arrived() {
   // 아직 준비 중인 곳(예: 1층 바깥 문)에 들어서면 안내만 하고 한 칸 물러선다
   var z = (G.soon || []).filter(function (s) { return inBox(s, P.map, P.x, P.y); })[0];
   if (z) { held = []; return talk("", z.say || ["여기는 지금 준비 중이에요."], function () { P.x = P.fx; P.y = P.fy; P.dir = BACK[P.dir]; save(); }); }
+  // 어두운 곳에 처음 들어서면 한마디 (예: 작은 조명을 켰어요)
+  var dk = darkAt(P.map, P.x, P.y);
+  if (dk && dk.emit && !st.ev[dk.emit]) { held = []; emit(dk.emit); save(); return talk("", dk.say || [], checkEncounter); }
   checkEncounter();
 }
 function useStairs(sx) {
@@ -104,6 +110,7 @@ function interact() {
   if (ch === "E") return elevatorMenu();
   // 살펴보는 칸 (장의 spots. 예: 거울에 비친 반짝임). 말을 하고 emit 일을 남긴다
   var sp = spotAt(P.map, fx, fy);
+  if (sp && sp.tile && o && o.type === "person") sp = null;   // 의자에 앉은 사람에게는 말을 건다 (3장 새 친구 가족)
   if (sp) { blip(); return runSpot(sp); }
   // 숨겨진 물건 찾기. 물건 위(예: 트리 꼭대기)에 숨은 것도 먼저 찾는다
   var f = findAt(P.map, fx, fy);
@@ -201,7 +208,7 @@ function runAct(o, a) {
       var who = maps[P.map].objs.filter(function (x) { return x.id === id && visible(x); })[0];
       if (who) leaveTo(who, a.leave.to);
     });
-    if (a.drop) dropItem(a.drop);   // 쓴 물건은 가방에서 뺀다 (예: 무대에 단 별조각)
+    if (a.drop) [].concat(a.drop).forEach(function (i) { dropItem(i); delete st.counts[i]; });   // 쓴 물건은 가방에서 뺀다 (예: 무대에 단 별조각, 돌려 드린 카드)
     if (a.get) { addItem(a.get); var it = ITEMS[a.get] || {}, n = st.counts[a.get] || 0; toast(it.total ? it.name + " " + n + "/" + it.total : it.name + " 을(를) 받았어요!", a.get); fanfare(); }
     if (a.emit) emit(a.emit);
     emit("talk:" + o.id); save();

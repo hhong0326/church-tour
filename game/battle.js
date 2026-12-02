@@ -51,6 +51,7 @@ function battleMenu() {
   B.mode = "idle"; B.info = ""; bHud();
   if (e.quiz && e.quiz.length) items.push({ label: "성경 골든벨", pick: quiz });
   if (e.plane) items.push({ label: "종이비행기", pick: planeStart });
+  if (e.pong) items.push({ label: "탁구", pick: pongStart });   // game/pingpong.js
   items.push({ label: "인사하기", pick: greet });
   items.push({ label: "다음에 놀자", pick: function () { talk(e.name, e.later || ["또 놀아요!"], closeBattle); } });
   openMenu("무엇을 할까요?", items);
@@ -104,6 +105,7 @@ function planeStart() {
 function needle() { var p = ((performance.now() - B.aimT) / 900) % 2; return p < 1 ? p : 2 - p; }
 function battleA() {
   if (B.mini) return B.mini.a && B.mini.a(B);
+  if (B.mode === "pong") return pongA();
   if (B.mode === "fold") {
     B.folds++; blip();
     if (B.folds < 3) B.info = "A 를 세 번 눌러 종이를 접어요 (" + B.folds + "/3)";
@@ -147,6 +149,7 @@ function bRoom(g) {
 }
 function bDraw() {
   if (B.mini) return B.mini.draw(bctx, performance.now(), B);
+  if (B.mode === "pong") return pongDraw(bctx, performance.now());
   var g = bctx, now = performance.now(), e = B.e;
   bRoom(g);
   var plane = B.mode === "fold" || B.mode === "aim" || B.mode === "fly" || B.mode === "land";

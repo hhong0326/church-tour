@@ -35,10 +35,12 @@ function inBox(b, map, x, y) { return b && b.map === map && x >= b.x && x < b.x 
 /* ---------- 장 (chapters/) ---------- */
 // 장마다 사람, 대사, 미션, 아이템이 다르다. 지도와 악기, 안내판은 config.js 의 maps 를 모든 장이 같이 쓴다.
 // chapters 가 없으면 game 설정 자체를 한 장으로 본다 (예전 config 형식도 그대로 동작)
-var CH_KEYS = ["chapter", "title", "subtitle", "start", "intro", "quests", "doneText", "finds", "encounters", "spots", "theme", "invite", "cafeNeed"];
+var CH_KEYS = ["chapter", "title", "subtitle", "start", "intro", "quests", "doneText", "finds", "encounters", "spots", "theme", "invite", "cafeNeed", "dark"];
 var BASE = {};
 CH_KEYS.concat(["items", "look"]).forEach(function (k) { BASE[k] = G[k]; });
-var CHAPTERS = G.chapters && G.chapters.length ? G.chapters : [{ id: "" }];
+// hidden: true 인 장은 아직 공개 전. 주소에 #ch3 처럼 그 장 이름을 적어야만 나온다 (시험용)
+function hashTag(id) { return location.hash.slice(1).split("&").indexOf(id) >= 0; }
+var CHAPTERS = G.chapters && G.chapters.length ? G.chapters.filter(function (c) { return !c.hidden || hashTag(c.id); }) : [{ id: "" }];
 var BASE_OBJS = {};
 Object.keys(maps).forEach(function (id) { BASE_OBJS[id] = maps[id].objs; });
 var CH = null, onChapter = [];   // onChapter: 장이 바뀔 때 다시 읽을 것 (만남 목록, 배경 음악)
@@ -67,6 +69,10 @@ function firstChapter() {
 function evAll(list) { return !list || [].concat(list).every(function (e) { return st.ev[e]; }); }
 // 사람에 show: { after, before } 가 있으면 그 사이에만 나온다 (예: 새 친구가 3층에서 무대로 옮겨 감)
 function visible(o) { var s = o.show; return !s || o.leaving || (evAll(s.after) && !(s.before && st.ev[s.before])); }
+// 어두운 곳 (장의 dark: [{ map, x, y, w, h, until, need, needSay, say, emit }]). until 일이 있으면 불이 켜져 밝아진다
+function darkAt(map, x, y) {
+  return (G.dark || []).filter(function (d) { return inBox(d, map, x, y) && !(d.until && st.ev[d.until]); })[0];
+}
 
 /* ---------- 상태와 저장 (저장이 안 되는 브라우저에서도 동작) ---------- */
 var S0 = null, P = { map: "", x: 0, y: 0, dir: "down", moving: false, fx: 0, fy: 0, t: 0, step: 0 };
