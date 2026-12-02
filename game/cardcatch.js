@@ -71,7 +71,7 @@ MINI.cardcatch = {
     g.fillStyle = "#2a2420"; g.fillRect(Math.round(p.x - w / 2) - 1, Math.round(p.y) - 1, w + 2, 9);
     g.fillStyle = c.last && B.opt.last ? B.opt.last : "#fbf7ee"; g.fillRect(Math.round(p.x - w / 2), Math.round(p.y), w, 7);
     // 떨어질 자리 표시 (옅게). 마지막 금색 카드는 그림자 없이 눈으로 따라가야 한다
-    if (!c.last) g.fillStyle = "rgba(42,36,32,.15)"; g.fillRect(this.LANES[c.to] - 5, 66, 10, 2);
+    if (!c.last) { g.fillStyle = "rgba(42,36,32,.15)"; g.fillRect(this.LANES[c.to] - 5, 66, 10, 2); }
     if (p.k >= 1) this.land(B);
   }
 };
