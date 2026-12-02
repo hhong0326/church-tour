@@ -52,7 +52,7 @@ function tick() {
   });
   walkStep(dt);
   draw();
-  if (B) bDraw();
+  if (B && !$("battle").hidden) bDraw();   // 번쩍이는 동안(아직 시작 전)은 그리지 않는다
 }
 // 사람이 걸어서 나가기 (acts 의 leave). 한 칸씩 길을 따라 걷고, 다 걸으면 사라진다 (show 조건대로)
 var walkers = [];

@@ -127,6 +127,7 @@ function chapterGets(ch) {
     if (p.give && p.give.get) out[p.give.get] = true;
     (p.acts || []).forEach(function (a) { if (a.get) out[a.get] = true; });
   });
+  (ch.spots || []).forEach(function (sp) { if (sp.get) out[sp.get] = true; });   // 예: 2장 의자 → 바울의 작은 조명
   (ch.encounters || []).forEach(function (e) { if (e.reward) out[e.reward] = true; });
   return out;
 }

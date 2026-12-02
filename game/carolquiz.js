@@ -6,7 +6,7 @@
 "use strict";
 
 MINI.carolquiz = {
-  title: "캐럴 맞히기", tag: "음악작업실",
+  title: "캐럴 맞히기", tag: "음악작업실", flash: true,
   start: function (B) {
     var self = this;
     B.round = 0; B.notes = []; B.mode = "intro";

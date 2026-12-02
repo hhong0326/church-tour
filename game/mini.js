@@ -10,9 +10,17 @@ function startMini(id, onWin, opt) {
   if (!mg) { if (onWin) onWin(); return; }
   held = [];
   B = { mini: mg, mode: "", t0: performance.now(), info: "", win: onWin, opt: opt || {} };   // opt: 장에서 넘겨주는 설정 (gameOpt)
-  $("bTag").textContent = mg.tag || "미니게임"; $("bName").textContent = mg.title || "";
-  $("bBond").hidden = true; $("battle").hidden = false; bHud();
-  mg.start(B);
+  function go() {
+    $("cv").classList.remove("flash"); busyUntil = 0;
+    $("bTag").textContent = mg.tag || "미니게임"; $("bName").textContent = mg.title || "";
+    $("bBond").hidden = true; $("battle").hidden = false; B.t0 = performance.now(); bHud();
+    mg.start(B);
+  }
+  if (!mg.flash) return go();
+  // flash: 만남 화면처럼 번쩍이며 넘어간다 (battle.js startBattle 과 같은 연출)
+  busyUntil = performance.now() + 5000; jingle();
+  if (reduce) return go();
+  $("cv").classList.add("flash"); setTimeout(go, 620);
 }
 function endMini(win) {
   var w = B && B.win;

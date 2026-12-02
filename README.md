@@ -65,7 +65,7 @@
 - 이름과 시작: `id`(저장 이름, 주소 `#ch3`), `chapter`("3장"), `title`, `subtitle`, `start`, `intro`, `doneText`
 - `items`, `quests`, `finds`, `encounters`: 위와 같은 형식. `config.js` 의 `items` 는 모든 장이 같이 씁니다
   - 아이템에 `keep: true` 를 달면 장을 넘어 다음 장 가방에도 들어 있습니다. 모으는 아이템은 개수와 찾은 곳도 이어집니다. 지금은 1장 종이비행기 → 2장 트리 꼭대기, 2장 바울의 작은 조명 → 3장 어두운 곳, 1장 말랑 캔디 → 4장 부활절 바깥 전도
-  - 첫 화면에서 "처음부터 하기"를 누르면, 그 장에서 받는 이어지는 물건(장의 `finds`, 사람의 `acts`·`give`, 만남의 `reward`)은 가방에서 비우고 찾은 곳도 다시 나옵니다. 다른 장에서 받은 물건은 그대로입니다
+  - 첫 화면에서 "처음부터 하기"를 누르면, 그 장에서 받는 이어지는 물건(장의 `finds`·`spots` 의 `get`, 사람의 `acts`·`give`, 만남의 `reward`)은 가방에서 비우고 찾은 곳도 다시 나옵니다. 다른 장에서 받은 물건은 그대로입니다
   - `total` 이 있는 아이템을 다 모으면 `all:아이템` 일이 생겨 미션 조건으로 쓸 수 있습니다 (`until: "all:star"`)
 - `finds` 에 더 쓸 수 있는 것: `after`(이 일이 있은 뒤에야 보임), `need`·`needSay`(이 아이템이 없으면 그 말만), `game`·`gameOpt`(미니게임을 이겨야 얻음), `got`(얻은 뒤 한마디), `emit`(얻은 일을 기억. 사람의 `acts` 에서 `after` 로 받아 대사를 바꿈)
 - `spots`: 물건이 없는 칸을 살펴볼 때의 말과 일 (`say`, `emit`, `after`, `sparkle: true` 면 반짝임). 예: 거울을 보면 `look:mirror`
@@ -79,7 +79,7 @@
 - `invite`: 이 장의 초대장 (없으면 맨 위 `invite`), `cafeNeed`: 쿠폰 없이 카페에 갔을 때 말
 - `theme: "christmas"`: 창문에 성탄 장식과 꼬마전구
 - `bgm`: 이 장의 배경 음악. `bgm.songs` 의 곡 이름이나 곡(같은 형식)을 적습니다. 저작권이 끝난 곡만 씁니다
-- 미니게임은 `game/` 에 파일 하나씩 있습니다: `planeshot`(종이비행기로 맞히기), `starpuzzle`(별조각 맞추기, `gameOpt.helper` 가 마지막 조각을 끼움), `stagelight`(조명 차례 맞추기, `gameOpt.actors`), `scene`(짧은 장면. `gameOpt.cast` 사람과 무대 자리, `steps` 차례로 나와 대사, `fx` 효과. 2장 엔딩), `carolquiz`(한 소절 듣고 곡 맞히기, `gameOpt.questions: [{ notes, tempo, answer, options }]`. 듣는 동안만 음악이 멈춤). 새 미니게임은 `MINI.이름 = { title, start, a, dir, tap, draw, end }` 로 만듭니다 (`game/mini.js` 참고)
+- 미니게임은 `game/` 에 파일 하나씩 있습니다: `planeshot`(종이비행기로 맞히기), `starpuzzle`(별조각 맞추기, `gameOpt.helper` 가 마지막 조각을 끼움), `stagelight`(조명 차례 맞추기, `gameOpt.actors`), `scene`(짧은 장면. `gameOpt.cast` 사람과 무대 자리, `steps` 차례로 나와 대사, `fx` 효과. 2장 엔딩), `carolquiz`(한 소절 듣고 곡 맞히기, `gameOpt.questions: [{ notes, tempo, answer, options }]`. 듣는 동안만 음악이 멈춤, 만남처럼 번쩍이며 시작). 새 미니게임은 `MINI.이름 = { title, start, a, dir, tap, draw, end }` 로 만듭니다. `flash: true` 를 넣으면 만남 화면처럼 번쩍이며 넘어갑니다 (`game/mini.js` 참고)
 
 ### 함께하기 (선택)
 
