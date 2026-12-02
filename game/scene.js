@@ -22,15 +22,23 @@ MINI.scene = {
     if (B.k >= steps.length) return endMini(true);
     var s = steps[B.k], now = performance.now();
     [].concat(s.in || []).forEach(function (id) { B.on[id] = now; });   // 여럿이 함께 나올 수도 있다
+    if (s.fx === "count") { B.fx.count = now; B.count = 5; B.mode = "count"; B.info = "A 를 눌러 다 같이 세어요!"; bHud(); return; }   // A 를 누를 때마다 5, 4, 3, 2, 1
     if (s.fx) { B.fx[s.fx] = now; this.sound(s.fx); }
     var wait = s.wait != null ? s.wait : s.fx === "plane" ? 900 : s.in ? 400 : 0;
     setTimeout(function () { if (B && B.mini === self) talk(s.who || "", s.say || [], function () { self.next(B); }); }, reduce ? 0 : wait);
   },
+  // 카운트다운: 누를 때마다 숫자가 하나씩 줄고, 다 세면 다음으로
+  a: function (B) {
+    if (B.mode !== "count") return;
+    var c = audio(); if (c) beep(72 + (5 - B.count) * 2, c.currentTime, 0.15, "pulse", 0.09);
+    B.count--; B.countT = performance.now();
+    if (B.count <= 0) { B.mode = "scene"; B.info = ""; bHud(); this.next(B); }
+  },
+  tap: function (x, y, B) { this.a(B); },
   sound: function (fx) {
     if (fx === "plane") whoosh();
     if (fx === "fix") ding();
     if (fx === "bow") fanfare();
-    if (fx === "count") { var c = audio(); if (c) [0, 1, 2, 3, 4].forEach(function (i) { beep(72, c.currentTime + i, 0.15, "pulse", 0.08); }); }
     if (fx === "newyear") { fanfare(); var n = audio(); if (n) [0.4, 0.7, 1.1].forEach(function (t, i) { for (var j = 0; j < 5; j++) beep(96 - j * 2 - i, n.currentTime + t + j * 0.03, 0.04, "triangle", 0.05); }); }
     if (fx === "ball") { var a = audio(); if (a) [0, 0.35, 0.6, 0.78].forEach(function (t) { beep(91, a.currentTime + t, 0.04, "triangle", 0.12); }); }
   },
@@ -51,10 +59,10 @@ MINI.scene = {
     if (dark && !fx.newyear) { g.fillStyle = "rgba(20,16,30," + (0.55 * dark) + ")"; g.fillRect(0, 0, 128, 72); }
     this.people(g, now, B);
     if (fx.count && !fx.newyear) {
-      var n = 5 - Math.floor((now - fx.count) / 1000);
-      if (n >= 1) {
+      var n = B.count, pop = B.countT && now - B.countT < 120 && !reduce ? 1 : 0;   // 누른 순간 살짝 튄다
+      if (B.mode === "count" && n >= 1) {
         g.font = "bold 24px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle";
-        g.fillStyle = "#2a2420"; g.fillText(String(n), 65, 23); g.fillStyle = "#f6cf4a"; g.fillText(String(n), 64, 22);
+        g.fillStyle = "#2a2420"; g.fillText(String(n), 65, 23 - pop * 2); g.fillStyle = "#f6cf4a"; g.fillText(String(n), 64, 22 - pop * 2);
       }
     }
     if (fx.newyear) {

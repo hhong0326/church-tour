@@ -58,8 +58,8 @@ python3 -m http.server 8000
 - 그림(art.js): `TILE`(바닥, 벽), `THING`(악기, 물건), `personImg`(사람 16x16 도트, `POSE`, 머리 모양 `HAIR`, 치마·아이)
 - 지도, 움직임: `maps`, `stairsAt`(world.js), `walkable`, `tryMove`(play.js), `tick`, `draw`(view.js)
 - 살펴보기, 대화, 고르기 창: `interact`, `talk`/`advance`, `openMenu`/`menuPick` (엘리베이터 `elevatorMenu`, 카페 음료 `cafeMenu`)
-- 미션, 아이템: `emit`(일어난 일 기억, 앞질러도 진행), `updateQuest`, `addItem`/`dropItem`, `useObject`(사람 give, 카페는 `cafeMenu` 로 교환권), 가방 `openBag`
-- 만남(battle.js, 아이가 튀어나오는 화면): `checkEncounter`(arrived 에서), `startBattle`, `battleMenu`, `quiz`(성경 골든벨), `planeStart`/`battleA`/`bDraw`(종이비행기), `pongStart`/`pongA`/`pongDraw`(탁구, pingpong.js), `bondUp`(친해지기), `placeEncounters`
+- 미션, 아이템: `emit`(일어난 일 기억, 앞질러도 진행), `updateQuest`, `addItem`/`dropItem`, `useObject`(사람 give, 이름표 `nameOf`/nameIf, 카페는 `cafeMenu` 로 교환권), 가방 `openBag`(아이템 notes)
+- 만남(battle.js, 아이가 튀어나오는 화면): `checkEncounter`(arrived 에서), `startBattle`, `battleMenu`, `quiz`(성경 골든벨), `planeStart`/`battleA`/`bDraw`(종이비행기), `pongStart`/`pongA`/`pongDraw`(탁구, pingpong.js), `bondUp`(친해지기, `must` 놀이를 이겨야 마지막 칸), `placeEncounters`
 - 층 이동: `tryMove`(E 엘리베이터), `arrived`/`useStairs`(s 계단), `warp`
 - 투어 화면 띄우기: `openTour`, `message` 수신 (coupon 이면 교환권 `st.ticket`)
 - 함께하기(net.js): `netZone`(구역 안에서만 연결), `netConnect`/`netPos`/2초 재전송, `others`, 채팅 `#chat`(머리 위 말풍선, `chatMs`). 서버는 `server/worker.js`

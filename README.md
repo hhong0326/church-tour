@@ -53,7 +53,7 @@
   - 층 이동: `E` 엘리베이터(층 고르기, `EE` 두 칸이면 양쪽 문으로 그림), `s` 계단(지도의 `stairs` 로 바로 이동, `way: "up"`/`"down"` 에 따라 밝기와 화살표가 달라짐). 한 층에 계단이 둘이면 `stairs` 를 배열로 적고 각각 `at: { x, y, w, h }` 로 어느 `s` 칸인지 정합니다 (예: 4층의 3층행, 5층행)
   - `elevator` 에 `soon: ["문구"]` 를 적은 층은 "준비 중"으로 나오고 고르면 문구만 보여줍니다
   - `soon: [{ map, x, y, w, h, say }]`: 아직 준비 중인 칸(예: 1층 바깥 문). 들어서면 문구만 나오고 한 칸 물러섭니다
-  - `encounters`: 길에서 아이가 튀어나오는 만남 화면. `after`(예: `talk:zion`) 뒤에 `zone` 에 들어서면 한 번 열립니다. 성경 골든벨(`quiz`, `a` 의 첫 번째가 정답), 종이비행기 멀리 날리기(`plane.record` 아이 기록 범위), 인사하기로 친해지기 칸(`hearts`)을 채우면 `win` 대사와 `reward` 아이템을 줍니다. 그 뒤에는 `stay` 자리에 서 있고 말을 걸면 다시 놀 수 있습니다. `pong: { beat, say, dark, lose }` 이 있으면 탁구도 고를 수 있습니다 (`game/pingpong.js`. 공이 내 쪽 탁자에 튀면 A, 칠 때는 머리 위에 "A!". 첫 점 뒤로는 내 조명 둘레만 보임, 3점 먼저. 3장 신명기)
+  - `encounters`: 길에서 아이가 튀어나오는 만남 화면. `after`(예: `talk:zion`) 뒤에 `zone` 에 들어서면 한 번 열립니다. 성경 골든벨(`quiz`, `a` 의 첫 번째가 정답), 종이비행기 멀리 날리기(`plane.record` 아이 기록 범위), 인사하기로 친해지기 칸(`hearts`)을 채우면 `win` 대사와 `reward` 아이템을 줍니다. 그 뒤에는 `stay` 자리에 서 있고 말을 걸면 다시 놀 수 있습니다. `must: "pong"`(과 `mustSay`)을 적으면 그 놀이를 한 번은 이겨야 마지막 칸이 채워집니다. `pong: { beat, say, dark, lose }` 이 있으면 탁구도 고를 수 있습니다 (`game/pingpong.js`. 공이 내 쪽 탁자에 튀면 A, 칠 때는 머리 위에 "A!". 첫 점 뒤로는 내 조명 둘레만 보임, 3점 먼저. 3장 신명기)
   - `battleBgm`: 만남 화면에서 바뀌는 음악 (`bgm.songs` 와 같은 형식, `gap: 0` 이면 끊김 없이 되풀이). 지금 곡은 이 프로젝트를 위해 새로 지은 곡입니다
   - 사람 `look`: 색 `hair`, `shirt`, `pants`, `shoes`, `accent`(후드 끈, 소매 줄) · 머리 모양 `style`(`short`, `bob` 단발, `long` 긴 머리, `tail` 묶은 머리) · `skirt`(치마, `true` 또는 색) · `kid`(아이, 작은 몸). 게임을 하는 사람도 첫 화면에서 머리 모양, 머리 색, 옷 색, 바지/치마를 고릅니다
 - 진행 상황은 브라우저에 저장되어 "이어서 하기"로 계속할 수 있습니다.
@@ -77,13 +77,15 @@
 - 장의 `spots`(살펴보는 칸): `x, y` 대신 `tile: "h"` 를 쓰면 그 지도의 그 글자 칸 어디든. `before`(이 일 뒤로는 아님), `game`·`gameOpt`, `get`, `emit`, `who`·`done`(마친 뒤 그 사람의 말), `invite` 도 씁니다. 2장 엔딩: 본당 의자 아무 데나 앉으면 마지막 리허설. `games: [{ game, gameOpt }, ...]` 이면 미니게임 여럿을 차례로 (3장: 송구영신 장면 → 표어 맞추기)
 - 사람의 `sayIf: [{ after, before, say }]`: `after` 일이 있은 뒤, `before` 일이 있기 전에만 하는 말. 미션 순서를 앞질렀을 때 어긋나는 대사를 바로잡을 때 씁니다 (예: 처음 온 아이를 먼저 데려왔을 때의 바울)
 - 모으는 아이템의 `frame: "그림 이름"`: 가방과 알림 그림이 모은 개수만큼 채워집니다 (2장 별조각 `frame: "starframe"` → `starframe0`~`starframe4`)
+- 사람의 `nameIf: [{ after, name }]`: 그 일이 있은 뒤에는 이름표가 바뀝니다 (3장: 이름을 물어본 뒤 "새 친구" → "소망")
+- 아이템의 `notes: [{ after, text }]`, `notesTitle`: 그 일이 있은 뒤 가방 설명 아래에 덧붙는 글 (3장: 말씀 카드 뒷면에서 모은 낱말)
 - 사람의 `show: { after, before }`: 그 사이에만 나옵니다 (예: 새 친구가 3층에서 사라지고 무대에 나타남)
 - `invite`: 이 장의 초대장 (없으면 맨 위 `invite`), `cafeNeed`: 쿠폰 없이 카페에 갔을 때 말
 - `theme: "christmas"`: 창문에 성탄 장식과 꼬마전구
 - `dark: [{ map, x, y, w, h, until, need, needSay, say, emit, door }]`: 어두운 곳. 칸마다 어둡게 덮고, `need` 아이템(예: 작은 조명)이 있으면 내 둘레만 보입니다. 없으면 들어가지 못하고 `needSay`. 처음 들어설 때(`door` 를 적으면 그 칸, 예: 방 앞 통로를 지날 때) `say` 와 `emit` 일이 생기고 그때부터 조명이 켜집니다. `until` 일이 생기면 불이 켜집니다 (3장: 5층 거울방부터 골방까지, 신명기와 친해지면 밝아짐)
 - 의자처럼 `tile` 로 정한 살펴보는 칸 위에 사람이 앉아 있으면, 그 칸에서는 사람에게 말을 겁니다 (3장 본당 의자의 새 친구 가족)
 - `bgm`: 이 장의 배경 음악. `bgm.songs` 의 곡 이름이나 곡(같은 형식)을 적습니다. 저작권이 끝난 곡만 씁니다
-- 미니게임은 `game/` 에 파일 하나씩 있습니다: `planeshot`(종이비행기로 맞히기), `starpuzzle`(별조각 맞추기, `gameOpt.helper` 가 마지막 조각을 끼움), `stagelight`(조명 차례 맞추기, `gameOpt.actors`), `scene`(짧은 장면. `gameOpt.cast` 사람과 무대 자리, `steps` 차례로 나와 대사(`in` 은 여럿도 됨, `wait` 대사 전 기다림), `fx` 효과(`count` 카운트다운, `newyear` 불꽃 등), `stage: "worship"` 이면 십자가 벽. 2장·3장 엔딩), `cardcatch`(바람에 날리는 카드를 ◀ ▶ 로 받기, `gameOpt.cards` 수, `last` 마지막 카드 색, `gets` 이기면 넣을 아이템 목록), `wordpuzzle`(표어 낱말을 차례대로 골라 빈칸에 놓기, `gameOpt.words`, `title`, `done`. 틀려도 다시 고름), `carolquiz`(한 소절 듣고 곡 맞히기, `gameOpt.questions: [{ notes, tempo, answer, options }]`. 듣는 동안만 음악이 멈춤, 만남처럼 번쩍이며 시작). 새 미니게임은 `MINI.이름 = { title, start, a, dir, tap, draw, end }` 로 만듭니다. `flash: true` 를 넣으면 만남 화면처럼 번쩍이며 넘어갑니다 (`game/mini.js` 참고)
+- 미니게임은 `game/` 에 파일 하나씩 있습니다: `planeshot`(종이비행기로 맞히기), `starpuzzle`(별조각 맞추기, `gameOpt.helper` 가 마지막 조각을 끼움), `stagelight`(조명 차례 맞추기, `gameOpt.actors`), `scene`(짧은 장면. `gameOpt.cast` 사람과 무대 자리, `steps` 차례로 나와 대사(`in` 은 여럿도 됨, `wait` 대사 전 기다림), `fx` 효과(`count` A 를 누를 때마다 5·4·3·2·1, `newyear` 불꽃 등), `stage: "worship"` 이면 십자가 벽. 2장·3장 엔딩), `cardcatch`(바람에 날리는 카드를 ◀ ▶ 로 받기, `gameOpt.cards` 수, `last` 마지막 카드 색, `gets` 이기면 넣을 아이템 목록), `wordpuzzle`(표어 낱말을 차례대로 골라 빈칸에 놓기, `gameOpt.words`, `title`, `done`. 틀려도 다시 고름), `carolquiz`(한 소절 듣고 곡 맞히기, `gameOpt.questions: [{ notes, tempo, answer, options }]`. 듣는 동안만 음악이 멈춤, 만남처럼 번쩍이며 시작). 새 미니게임은 `MINI.이름 = { title, start, a, dir, tap, draw, end }` 로 만듭니다. `flash: true` 를 넣으면 만남 화면처럼 번쩍이며 넘어갑니다 (`game/mini.js` 참고)
 
 ### 함께하기 (선택)
 

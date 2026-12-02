@@ -36,7 +36,7 @@ function pongPoint(mine, why) {
   setTimeout(function () {
     if (!B || B.mode !== "pong") return;
     var e = B.e, p = e.pong || {};
-    if (g.me >= PONG.to) { B.mode = "idle"; return bondUp(["3점 먼저! 탁구에서 이겼어요!"]); }
+    if (g.me >= PONG.to) { B.mode = "idle"; return bondUp(["3점 먼저! 탁구에서 이겼어요!"], "pong"); }
     if (g.him >= PONG.to) { B.mode = "idle"; return talk(e.name, p.lose || ["제가 이겼어요! 한 판 더 해요."], battleMenu); }
     var ls = (why ? [why] : []).concat([(mine ? "내 점수! " : encCall(e) + " 점수! ") + g.me + " : " + g.him]);
     // 첫 점이 끝나면 불빛 없이 치자고 한다 (둘째 점부터 어둠 랠리)

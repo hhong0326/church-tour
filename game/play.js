@@ -176,9 +176,15 @@ function hintFor(x, y) {
   var dir = f.y < y ? "앞" : f.y > y ? "뒤" : "옆";
   return (f.hint[d <= 2 ? 2 : d <= 5 ? 1 : 0] || "").replace(/\{dir\}/g, dir);
 }
+// nameIf: [{ after, name }] 어떤 일이 있은 뒤에는 이름표가 바뀐다 (예: 이름을 물어본 뒤 "새 친구" → "소망")
+function nameOf(o) {
+  var n = (o.nameIf || []).filter(function (x) { return evAll(x.after); })[0];
+  if (n) o.name = n.name;
+  return o.name || "";
+}
 function useObject(o) {
   if (o.type === "person") {
-    o.dir = BACK[P.dir];
+    o.dir = BACK[P.dir]; nameOf(o);
     var en = o.battle && encById(o.battle);
     if (en && !st.ev["friend:" + en.id]) return talk(o.name || "", en.again || ["또 놀아 줄 거예요?"], function () { startBattle(en, false); });
     // 할 일(acts): after 일이 다 있었고 아직 안 한 것 중 첫 번째를 한다
@@ -218,7 +224,7 @@ function runAct(o, a) {
     if (a.get) { addItem(a.get); var it = ITEMS[a.get] || {}, n = st.counts[a.get] || 0; toast(it.total ? it.name + " " + n + "/" + it.total : it.name + " 을(를) 받았어요!", a.get); fanfare(); }
     if (a.emit) emit(a.emit);
     emit("talk:" + o.id); save();
-    talk(o.name || "", a.done || [], function () {
+    talk(nameOf(o), a.done || [], function () {
       walkers.forEach(function (w) { w.hold = false; });
       if (a.chain) { var nx = (o.acts || []).filter(function (b) { return evAll(b.after) && !(b.emit && st.ev[b.emit]); })[0]; if (nx) return runAct(o, nx); }   // chain: 다음 할 일로 바로 이어짐
       if (o.invite && st.q >= QUESTS.length) showInvite();
@@ -356,7 +362,12 @@ function openBag() {
     var d = document.createElement("small"); d.textContent = desc; tx.appendChild(d);
     it.addEventListener("click", onClick); b.appendChild(it);
   }
-  st.items.forEach(function (id) { var it = ITEMS[id] || { name: id, desc: "" }; row(it.name + (it.total ? " " + (st.counts[id] || 0) + "/" + it.total : ""), it.desc || "", function () {}, id); });
+  st.items.forEach(function (id) {
+    var it = ITEMS[id] || { name: id, desc: "" };
+    // notes: [{ after, text }] 그 일이 있은 뒤 설명 아래에 덧붙는 글 (3장: 말씀 카드 뒷면에서 모은 낱말)
+    var notes = (it.notes || []).filter(function (n) { return evAll(n.after); }).map(function (n) { return n.text; });
+    row(it.name + (it.total ? " " + (st.counts[id] || 0) + "/" + it.total : ""), (it.desc || "") + (notes.length ? "\n" + (it.notesTitle || "메모") + ": " + notes.join(" · ") : ""), function () {}, id);
+  });
   if (st.ticket) row("음료 교환권 · " + st.ticket.drink, "눌러서 보기. 카페에서 이 화면을 보여주세요", function () { b.hidden = true; showTicket(); }, "ticket");
   if (!st.items.length && !st.ticket) { var p = document.createElement("p"); p.textContent = "아직 아무것도 없어요."; b.appendChild(p); }
   var c = document.createElement("button"); c.type = "button"; c.className = "pill"; c.textContent = "닫기";

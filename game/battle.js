@@ -58,8 +58,14 @@ function battleMenu() {
 }
 function closeBattle() { $("battle").hidden = true; B = null; chipSwap(CHIP); placeEncounters(); save(); busyUntil = performance.now() + 200; }
 // 친해지기 한 칸. 다 차면 친구가 되고 선물을 준다
-function bondUp(ls) {
+// must: "pong" 처럼 적으면 그 놀이를 한 번은 이겨야 마지막 칸이 채워진다 (how: 무엇으로 친해졌는지)
+function bondUp(ls, how) {
   var e = B.e, max = e.hearts || 3;
+  if (how) st.bond[e.id + ":" + how] = 1;
+  if (e.must && !st.bond[e.id + ":" + e.must] && (st.bond[e.id] || 0) >= max - 1) {
+    save(); ding();
+    return talk("", ls.concat(e.mustSay || ["마지막 한 칸은 다른 놀이로 채워야 해요."]), battleMenu);
+  }
   st.bond[e.id] = Math.min(max, (st.bond[e.id] || 0) + 1); save(); bHud(); ding();
   if (st.bond[e.id] < max) return talk("", ls.concat([encCall(e) + "와 조금 더 친해졌어요!"]), battleMenu);
   talk("", ls.concat([encCall(e) + "와 친구가 되었어요!"]), function () {
