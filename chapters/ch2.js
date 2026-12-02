@@ -22,6 +22,26 @@
     done: ["근데요, 3층 구석에 처음 온 아이가 혼자 앉아 있어요.", "제가 먼저 인사해 볼게요. 같이 가 줄래요?"],
     then: ["제가 먼저 인사했더니 살짝 웃었어요!"] }];
 
+  var MYEONGGI = { hair: "#2b2b2b", shirt: "#2e7d4f", pants: "#2c3446" };
+  // 엔딩 "마지막 리허설": 무대 위 자리(x)와 차례. 1장·2장에서 만난 사람과 물건(종이비행기, 탁구공, 별)이 다 돌아온다
+  var ENDING_CAST = {
+    zion: { look: ZION, x: 34 }, hajun: { look: HAJUN, x: 54 }, kid: { look: KID, x: 74 }, myeonggi: { look: MYEONGGI, x: 96 },
+  };
+  var ENDING = [
+    { who: "바울", fx: "dark", say: ["자, 불 끄고… 별 켜 주세요!", "성탄 연극, 처음부터 갑니다. 큐!"] },
+    { in: "zion", who: "천사 시온", say: ["무서워하지 마세요! 보라, 내가…", "……", "(시온이가 무대 옆 바울을 쳐다봐요)"] },
+    { who: "바울", say: ["(작게) 큰… 기쁨의… 좋은 소식…"] },
+    { who: "천사 시온", say: ["아! 큰 기쁨의 좋은 소식을 전하노라!", "(객석에서 웃음이 터져요)"] },
+    { in: "hajun", who: "목자 하준", say: ["목자들이 왔어요! 별을 따라서…", "슝!"] },
+    { fx: "plane", who: "", say: ["종이비행기가 별에 톡! 별이 기우뚱 기울었어요.", "모두: 어어어…"] },
+    { who: "목자 하준", say: ["…비행기는 대본에 없었어요."] },
+    { in: "kid", fx: "fix", who: "", say: ["새 친구가 발돋움해서 별을 바로 세워요.", "별이 아까보다 더 밝게 반짝여요!"] },
+    { who: "바울", say: ["오… 오히려 더 좋은데요?"] },
+    { in: "myeonggi", who: "동방박사 신명기", say: ["황금과 유향과 몰약을 드립니다.", "그리고 이건… 제 마음의 선물, 탁구공입니다."] },
+    { fx: "ball", who: "", say: ["통, 통, 통…", "바울이 이마를 짚어요."] },
+    { fx: "bow", who: "", say: ["다 같이 나란히 서서 인사해요.", "(객석 뒤에서 목사님이 박수를 쳐요) 짝짝짝!"] },
+  ];
+
   (window.TOUR.game.chapters = window.TOUR.game.chapters || []).push({
     id: "ch2",
     chapter: "2장",
@@ -46,9 +66,10 @@
       { text: "교회 곳곳에 흩어진 별조각 네 개를 찾아 주세요", until: "all:star" },
       { text: "3층 구석에 혼자 앉은 아이에게 가 보세요", until: "go:newkid" },
       { text: "무대의 바울과 별조각을 맞춰 보세요", until: "star:lit" },
-      { text: "무대 조명을 맞춰 리허설을 끝내세요", until: "light:ok" },
+      { text: "무대 조명을 맞춰 주세요", until: "light:ok" },
+      { text: "마지막 리허설을 지켜봐 주세요", until: "show:ok" },
     ],
-    doneText: "2장 완료! 다음 이야기: 3장 · 흩어진 말씀 카드",
+    doneText: "2장 완료!",
     invite: {
       title: "성탄 발표회에 초대합니다",
       lines: [
@@ -74,10 +95,10 @@
     spots: [
       { map: "5f", x: 8, y: 0, after: "talk:paul", sparkle: true, emit: "look:mirror",
         say: ["커다란 거울에 내 모습이 비쳐요.", "어? 거울 속, 내 뒤쪽 테이블 밑에 뭔가 반짝여요!"] },
-      { map: "4f", x: 18, y: 10, after: "light:ok", emit: "look:window",
+      { map: "4f", x: 18, y: 10, after: "show:ok", emit: "look:window",
         say: ["본당 창문이 살짝 열려 있어요. 찬 바람이 솔솔 들어와요.", "창가 바닥에 뭔가 떨어져 있네요."] },
       // 반짝이는 것은 창문이 아니라 바닥의 표어 조각 (그림은 아래 people 의 card)
-      { map: "4f", x: 17, y: 10, after: "light:ok", sparkle: true, emit: "look:card",
+      { map: "4f", x: 17, y: 10, after: "show:ok", sparkle: true, emit: "look:card",
         say: ["창가 바닥에 작은 카드 조각이 떨어져 있어요.", "'새해' 라는 글자만 보이고 나머지는 찢겨 있어요. 새해 표어의 한 조각일까요?", "창문 틈으로 들어온 바람에 조각이 들썩여요."] },
     ],
     people: [
@@ -106,10 +127,16 @@
             say: ["네 조각을 다 모았네요! 새 친구도 와 주었고요.", "자, 같이 별을 맞춰 봐요!"],
             gameOpt: { helper: { name: "새 친구", look: KID, say: ["…마지막 조각, 제가 끼워도 돼요?"] }, lit: ["별이 반짝 켜졌어요!", "새 친구가 끼운 맨 위 조각이 가장 밝게 빛나요."] },
             done: ["와… 별이 다시 빛나요!", "이제 리허설만 남았어요. 무대 조명 좀 맞춰 줄래요?"] },
-          { after: "star:lit", emit: "light:ok", game: "stagelight", get: "light",   // 3장에서 쓸 작은 조명 (keep)
+          { after: "star:lit", emit: "light:ok", game: "stagelight", chain: true,
             say: ["조명이 켜지는 차례를 잘 보고 똑같이 눌러 주세요!"],
-            gameOpt: { actors: [PAUL, KID, ZION], done: ["조명이 모두 켜졌어요!", "리허설 성공!"] },
-            done: ["완벽해요! 이제 진짜 발표회만 남았어요.", "아, 이건 리허설 때 쓰던 작은 조명이에요. 고마워서 드리는 선물이에요.", "어두운 곳에서 켜면 바로 앞이 환해져요. 언젠가 쓸 일이 있을 거예요.", "12월 25일 성탄 예배 뒤 오후, 여기 본당에서 성탄 발표회를 해요.", "꼭 와 주세요. 초대장을 드릴게요!"] },
+            gameOpt: { actors: [PAUL, KID, ZION], done: ["조명이 모두 켜졌어요!"] },
+            done: ["완벽해요! 그럼… 마지막으로 처음부터 한 번만 맞춰 볼까요?", "객석에 앉아서 봐 주세요!"] },
+          // 엔딩: 마지막 리허설 (game/scene.js). 실수투성이지만 다 같이 웃으며 끝난다
+          { after: "light:ok", emit: "show:ok", game: "scene", get: "light",   // 3장에서 쓸 작은 조명 (keep)
+            gameOpt: { cast: ENDING_CAST, steps: ENDING },
+            done: ["…네, 실수투성이였죠. 그래도 이상하게 제일 좋았어요.", "별을 찾아 주고, 새 친구까지 데려와 줘서 고마워요.",
+              "아, 이건 리허설 때 쓰던 작은 조명이에요. 고마워서 드리는 선물이에요.", "어두운 곳에서 켜면 바로 앞이 환해져요. 언젠가 쓸 일이 있을 거예요.",
+              "진짜 무대는 12월 25일 성탄 예배 뒤 오후, 여기 본당이에요.", "꼭 와 주세요. 초대장을 드릴게요!"] },
         ] },
       { map: "4f", type: "person", id: "newkid", x: 13, y: 4, dir: "down", name: "새 친구", look: KID, show: { after: "go:newkid" },
         say: ["여기 무대, 생각보다 크네요.", "…저도 연극에 나와도 돼요?"],
@@ -120,9 +147,9 @@
         say: ["메리 크리스마스! 성탄의 기쁨이 함께하길 축복합니다.", "발표회 준비가 한창이네요."],
         // 3장 복선: 초대장을 받을 즈음 목사님 옆에 새해 말씀 카드 상자, 본당 창가에 떨어진 표어 조각
         sayAt: { "done": ["발표회 준비를 도와주셨다고요? 고마워요.", "아, 옆에 이 상자요? 새해 말씀 카드와 표어예요.", "새해 첫 주일에 보여 줄게요. 아직 비밀이에요!", "그런데 창문이 열려 있었나… 바람에 날아가면 큰일인데요."] } },
-      { map: "4f", type: "sign", sprite: "cardbox", x: 9, y: 3, show: { after: "light:ok" },
+      { map: "4f", type: "sign", sprite: "cardbox", x: 9, y: 3, show: { after: "show:ok" },
         say: ["뚜껑이 덮인 작은 상자예요. '새해 말씀 카드' 라고 적혀 있어요.", "틈으로 카드 끝이 살짝 보여요. 목사님이 아직 비밀이래요."] },
-      { map: "4f", type: "sign", sprite: "card", x: 17, y: 10, show: { after: "light:ok" },
+      { map: "4f", type: "sign", sprite: "card", x: 17, y: 10, show: { after: "show:ok" },
         say: ["창가 바닥에 작은 카드 조각이 떨어져 있어요.", "'새해' 라는 글자만 보이고 나머지는 찢겨 있어요. 새해 표어의 한 조각일까요?", "창문 틈으로 들어온 바람에 조각이 들썩여요."] },
       // 4층 교회 입구: 큰 트리 (꼭대기에 별조각), 하준이, 안내 집사님
       { map: "4f", type: "sign", sprite: "tree", x: 4, y: 18, say: ["본당 입구의 커다란 성탄 트리예요."] },

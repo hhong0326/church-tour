@@ -151,7 +151,10 @@ function runAct(o, a) {
     if (a.get) { addItem(a.get); var it = ITEMS[a.get] || {}, n = st.counts[a.get] || 0; toast(it.total ? it.name + " " + n + "/" + it.total : it.name + " 을(를) 받았어요!", a.get); fanfare(); }
     if (a.emit) emit(a.emit);
     emit("talk:" + o.id); save();
-    talk(o.name || "", a.done || [], function () { if (o.invite && st.q >= QUESTS.length) showInvite(); });
+    talk(o.name || "", a.done || [], function () {
+      if (a.chain) { var nx = (o.acts || []).filter(function (b) { return evAll(b.after) && !(b.emit && st.ev[b.emit]); })[0]; if (nx) return runAct(o, nx); }   // chain: 다음 할 일로 바로 이어짐
+      if (o.invite && st.q >= QUESTS.length) showInvite();
+    });
   }
   talk(o.name || "", a.say || [], function () {
     if (a.choose) {
