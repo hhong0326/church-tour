@@ -16,6 +16,7 @@ function startMini(id, onWin, opt) {
 }
 function endMini(win) {
   var w = B && B.win;
+  if (B && B.mini && B.mini.end) B.mini.end(B);   // 미니게임이 바꿔 둔 것(음악 등)을 되돌린다
   $("battle").hidden = true; $("bBond").hidden = false; B = null;
   busyUntil = performance.now() + 200; save();
   if (win && w) w();

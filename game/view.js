@@ -100,7 +100,8 @@ function draw() {
       if (o.give && st.given[o.id] && itemImg(o.give.need)) ctx.drawImage(itemImg(o.give.need), 0, 0, 16, 16, q[0] + 5, q[1] + 9, 6, 6);
       if (questTarget(o)) drawBang(q, now);
     } else {
-      var img2 = thingImg(o.type === "inst" ? (o.sprite || INST_THING[o.id] || "keys") : (o.sprite || o.type));
+      // count: "아이템" 이 있으면 그림 이름 뒤에 모은 개수를 붙인다 (starframe + 3 → starframe3)
+      var img2 = thingImg(o.type === "inst" ? (o.sprite || INST_THING[o.id] || "keys") : (o.sprite || o.type) + (o.count ? Math.min(st.counts[o.count] || 0, o.max || 99) : ""));
       if (img2) ctx.drawImage(img2, q[0], q[1] - (img2.height - TS));   // 키 큰 그림(트리)은 위 칸까지
       if (o.type === "cafe" && QUESTS[st.q] && QUESTS[st.q].until === "coupon" && has("coupon")) drawBang(q, now);
     }

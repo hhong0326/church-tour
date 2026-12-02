@@ -119,6 +119,9 @@ var THING = {
   cafe: function (R) { R(0, 3, 16, 13, "#2f333a"); R(0, 3, 16, 3, "#5b616b"); R(3, 0, 10, 9, "#d7d7d2"); R(4, 1, 8, 2, "#9aa3ad"); R(5, 5, 2, 3, "#333"); R(9, 5, 2, 3, "#333"); R(6, 9, 4, 3, "#f4f1ea"); },
   aircon: function (R) { R(2, 0, 12, 15, "#d9dcdf"); R(3, 1, 10, 13, "#f2f4f5"); R(4, 11, 8, 1, "#9aa3ad"); R(4, 9, 8, 1, "#b9c0c7"); R(11, 2, 1, 1, "#7fe0a0"); },
   // 무대에 켜진 베들레헴 별
+  // 빈 별 틀 (starframe0~4): 찾은 조각 수만큼 아래 네 끝이 빛난다. 맨 위는 새 친구의 자리라 비어 있다
+  starframe0: function (R, g) { starFrame(g, 0); }, starframe1: function (R, g) { starFrame(g, 1); }, starframe2: function (R, g) { starFrame(g, 2); },
+  starframe3: function (R, g) { starFrame(g, 3); }, starframe4: function (R, g) { starFrame(g, 4); },
   bigstar: function (R, g) { R(7, 0, 2, 16, "rgba(255,230,140,.35)"); R(0, 7, 16, 2, "rgba(255,230,140,.35)"); starPath(g, 8, 8, 7, 3); g.fillStyle = "#2a2420"; g.fill(); starPath(g, 8, 8, 6, 2.5); g.fillStyle = "#f6cf4a"; g.fill(); R(7, 4, 2, 2, "#fff6cf"); },
   // 새해 말씀 카드 상자 (3장 복선)
   cardbox: function (R) { R(2, 6, 12, 9, "#2a2420"); R(3, 7, 10, 7, "#a8703f"); R(2, 4, 12, 3, "#2a2420"); R(3, 5, 10, 1, "#c98d4f"); R(5, 2, 3, 3, "#fbf7ee"); R(9, 3, 3, 2, "#fbf7ee"); R(6, 10, 4, 2, "#e0ad4e"); },
@@ -137,6 +140,16 @@ var TALL = {
     R(7, 28, 2, 1, "#6b4426"); R(4, 29, 8, 3, "#c0392b"); R(4, 29, 8, 1, "#e0ad4e");
   }
 };
+function starFrame(g, n) {
+  function pt(k, r) { var a = -Math.PI / 2 + k * Math.PI / 5; return [8 + r * Math.cos(a), 8 + r * Math.sin(a)]; }
+  starPath(g, 8, 8, 7, 3); g.fillStyle = "#2a2420"; g.fill();
+  starPath(g, 8, 8, 6, 2.5); g.fillStyle = "#6f665c"; g.fill();
+  g.fillStyle = "#f6cf4a";
+  [1, 4, 2, 3].slice(0, n).forEach(function (i) {   // 양옆 끝부터, 그다음 아래 두 끝
+    var a = pt(2 * i - 1, 2.5), b = pt(2 * i, 6), c = pt(2 * i + 1, 2.5);
+    g.beginPath(); g.moveTo(8, 8); g.lineTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.lineTo(c[0], c[1]); g.closePath(); g.fill();
+  });
+}
 function starPath(g, cx, cy, r1, r2) {
   g.beginPath();
   for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? r2 : r1; g[i ? "lineTo" : "moveTo"](cx + r * Math.cos(a), cy + r * Math.sin(a)); }
