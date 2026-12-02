@@ -104,7 +104,7 @@ function interact() {
   if (ch === "E") return elevatorMenu();
   // 살펴보는 칸 (장의 spots. 예: 거울에 비친 반짝임). 말을 하고 emit 일을 남긴다
   var sp = spotAt(P.map, fx, fy);
-  if (sp) { blip(); return talk("", sp.say || [], function () { if (sp.emit) { emit(sp.emit); save(); } }); }
+  if (sp) { blip(); return runSpot(sp); }
   // 숨겨진 물건 찾기. 물건 위(예: 트리 꼭대기)에 숨은 것도 먼저 찾는다
   var f = findAt(P.map, fx, fy);
   if (f) {
@@ -136,8 +136,22 @@ function gotFind(f) {
   fanfare(); save();
   if (f.got) talk("", f.got, null);
 }
+// tile 이 있으면 그 글자의 칸 어디든 (예: 본당 의자 "h"). before 일이 있으면 더는 아님
 function spotAt(map, x, y) {
-  return (G.spots || []).filter(function (s) { return s.map === map && s.x === x && s.y === y && evAll(s.after); })[0];
+  return (G.spots || []).filter(function (s) {
+    var here = s.tile ? tileAt(maps[map], x, y) === s.tile : s.x === x && s.y === y;
+    return s.map === map && here && evAll(s.after) && !(s.before && st.ev[s.before]);
+  })[0];
+}
+// 살펴보는 칸: say → game(미니게임) → get, emit → done(who 의 말) → invite
+function runSpot(sp) {
+  function finish() {
+    if (sp.get) { addItem(sp.get); toast((ITEMS[sp.get] || {}).name + " 을(를) 받았어요!", sp.get); fanfare(); }
+    if (sp.emit) emit(sp.emit);
+    save();
+    talk(sp.who || "", sp.done || [], function () { if (sp.invite && st.q >= QUESTS.length) showInvite(); });
+  }
+  talk("", sp.say || [], function () { if (sp.game) return startMini(sp.game, finish, sp.gameOpt); finish(); });
 }
 // 지금 찾아야 하는 물건이 이 층에 있으면, 살펴본 곳이 얼마나 가까운지 알려 준다 (finds 의 hint: [먼 곳, 가까운 곳, 바로 옆])
 function hintFor(x, y) {

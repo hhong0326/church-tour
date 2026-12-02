@@ -67,7 +67,7 @@
       { text: "3층 구석에 혼자 앉은 아이에게 가 보세요", until: "go:newkid" },
       { text: "무대의 바울과 별조각을 맞춰 보세요", until: "star:lit" },
       { text: "무대 조명을 맞춰 주세요", until: "light:ok" },
-      { text: "마지막 리허설을 지켜봐 주세요", until: "show:ok" },
+      { text: "본당 의자에 앉아 마지막 리허설을 지켜봐 주세요", until: "show:ok" },
     ],
     doneText: "2장 완료!",
     invite: {
@@ -93,6 +93,14 @@
     ],
     // 살펴보는 칸: 거울(반짝임), 3장 복선인 본당의 열린 창문
     spots: [
+      // 엔딩: 본당 의자 아무 데나 앉으면 마지막 리허설 (game/scene.js). 끝나면 바울이 작은 조명(3장에서 씀)과 초대장
+      { map: "4f", tile: "h", after: "light:ok", before: "show:ok", emit: "show:ok", game: "scene", get: "light",
+        say: ["객석 의자에 앉았어요.", "본당 불이 하나둘 꺼져요…"],
+        gameOpt: { cast: ENDING_CAST, steps: ENDING },
+        who: "바울", invite: true,
+        done: ["(바울이 무대에서 내려와요)", "…네, 실수투성이였죠. 그래도 이상하게 제일 좋았어요.", "별을 찾아 주고, 새 친구까지 데려와 줘서 고마워요.",
+          "아, 이건 리허설 때 쓰던 작은 조명이에요. 고마워서 드리는 선물이에요.", "어두운 곳에서 켜면 바로 앞이 환해져요. 언젠가 쓸 일이 있을 거예요.",
+          "진짜 무대는 12월 25일 성탄 예배 뒤 오후, 여기 본당이에요.", "꼭 와 주세요. 초대장을 드릴게요!"] },
       { map: "5f", x: 8, y: 0, after: "talk:paul", sparkle: true, emit: "look:mirror",
         say: ["커다란 거울에 내 모습이 비쳐요.", "어? 거울 속, 내 뒤쪽 테이블 밑에 뭔가 반짝여요!"] },
       { map: "4f", x: 18, y: 10, after: "show:ok", emit: "look:window",
@@ -116,27 +124,22 @@
       { map: "4f", type: "person", id: "paul", x: 11, y: 4, dir: "down", name: "바울", look: PAUL, invite: true,
         say: ["아, 큰일 났어요! 저는 연극팀 팀장 바울이에요.", "발표회 무대에 달 베들레헴 별이 다섯 조각으로 부서져 버렸어요.", "조각들이 교회 여기저기로 흩어졌나 봐요. 12월 25일 발표회 전까지 꼭 찾아야 해요!", "같이 찾아 주실래요? 네 조각을 모아 주세요."],
         // 처음 온 아이를 먼저 데려왔으면 "누가 주워 갔대요" 가 어색하므로 다른 말을 한다
-        sayIf: [{ after: "go:newkid", before: "all:star", say: ["새 친구가 마지막 조각을 가져왔어요!", "이제 나머지 네 조각만 찾으면 돼요. 3층, 4층, 5층 구석구석 살펴봐 주세요. 높은 곳도요!"] }],
+        sayIf: [{ after: "light:ok", before: "show:ok", say: ["객석 아무 의자에나 앉아서 봐 주세요!", "앉으면 바로 시작할게요."] },
+          { after: "go:newkid", before: "all:star", say: ["새 친구가 마지막 조각을 가져왔어요!", "이제 나머지 네 조각만 찾으면 돼요. 3층, 4층, 5층 구석구석 살펴봐 주세요. 높은 곳도요!"] }],
         sayAt: {
           "1": ["별조각은 네 개만 찾아 주세요. 마지막 하나는… 누가 주워 갔대요.", "3층, 4층, 5층 구석구석 살펴봐 주세요. 높은 곳도요!"],
           "2": ["네 조각 다 모았네요! 그런데 맨 위 조각 하나가 없어요.", "3층 구석에 처음 온 아이가 반짝이는 걸 들고 있었대요."],
           "done": ["발표회 날 꼭 만나요!", "새 친구도 연극에 같이 나오기로 했어요."],
         },
         acts: [
-          { after: ["all:star", "go:newkid"], emit: "star:lit", game: "starpuzzle", drop: "star",   // 무대에 단 조각은 가방에서 빠짐
+          { after: ["all:star", "go:newkid"], emit: "star:lit", game: "starpuzzle", drop: "star", chain: true,   // 무대에 단 조각은 가방에서 빠짐. 이어서 조명 맞추기
             say: ["네 조각을 다 모았네요! 새 친구도 와 주었고요.", "자, 같이 별을 맞춰 봐요!"],
             gameOpt: { helper: { name: "새 친구", look: KID, say: ["…마지막 조각, 제가 끼워도 돼요?"] }, lit: ["별이 반짝 켜졌어요!", "새 친구가 끼운 맨 위 조각이 가장 밝게 빛나요."] },
-            done: ["와… 별이 다시 빛나요!", "이제 리허설만 남았어요. 무대 조명 좀 맞춰 줄래요?"] },
-          { after: "star:lit", emit: "light:ok", game: "stagelight", chain: true,
+            done: ["와… 별이 다시 빛나요!", "이제 리허설만 남았어요. 이어서 무대 조명도 맞춰 볼까요?"] },
+          { after: "star:lit", emit: "light:ok", game: "stagelight",
             say: ["조명이 켜지는 차례를 잘 보고 똑같이 눌러 주세요!"],
             gameOpt: { actors: [PAUL, KID, ZION], done: ["조명이 모두 켜졌어요!"] },
-            done: ["완벽해요! 그럼… 마지막으로 처음부터 한 번만 맞춰 볼까요?", "객석에 앉아서 봐 주세요!"] },
-          // 엔딩: 마지막 리허설 (game/scene.js). 실수투성이지만 다 같이 웃으며 끝난다
-          { after: "light:ok", emit: "show:ok", game: "scene", get: "light",   // 3장에서 쓸 작은 조명 (keep)
-            gameOpt: { cast: ENDING_CAST, steps: ENDING },
-            done: ["…네, 실수투성이였죠. 그래도 이상하게 제일 좋았어요.", "별을 찾아 주고, 새 친구까지 데려와 줘서 고마워요.",
-              "아, 이건 리허설 때 쓰던 작은 조명이에요. 고마워서 드리는 선물이에요.", "어두운 곳에서 켜면 바로 앞이 환해져요. 언젠가 쓸 일이 있을 거예요.",
-              "진짜 무대는 12월 25일 성탄 예배 뒤 오후, 여기 본당이에요.", "꼭 와 주세요. 초대장을 드릴게요!"] },
+            done: ["완벽해요! 그럼… 마지막으로 처음부터 한 번만 맞춰 볼게요.", "객석 아무 의자에나 앉아서 봐 주세요. 앉으면 바로 시작할게요!"] },
         ] },
       { map: "4f", type: "person", id: "newkid", x: 13, y: 4, dir: "down", name: "새 친구", look: KID, show: { after: "go:newkid" },
         say: ["여기 무대, 생각보다 크네요.", "…저도 연극에 나와도 돼요?"],
