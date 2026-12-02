@@ -53,7 +53,7 @@ python3 -m http.server 8000
 빌드 없이 `<script src>` 로 차례대로 불러오고, 파일끼리는 전역 변수와 함수로 이어진다. 새 파일은 game.html 아래쪽 목록에 순서를 지켜 넣는다(불러올 때 바로 실행되는 코드는 앞 파일 것만 쓸 수 있다).
 `config.js` → `chapters/ch*.js`(장 내용) → `core.js`(설정, 공통 값) → `art.js`(도트 그림) → `world.js`(지도, 장, 상태, 저장) → `view.js`(그리기) → `play.js`(걷기, 대화, 미션, 가방, 투어 띄우기) → `battle.js`(만남) → `mini.js`(미니게임 틀) → `planeshot.js`·`starpuzzle.js`·`stagelight.js`·`carolquiz.js`·`scene.js` → `net.js`(함께하기) → `input.js`(조작) → `sound.js`(소리) → `main.js`(첫 화면, 장 고르기, 시작). 새 미니게임은 `game/` 에 파일 하나로 만든다.
 - 장: `applyChapter`(장 내용을 G 에 합치고 사람을 지도에 놓음, `onChapter` 로 만남·음악 갱신), 저장 `saveKey`(장마다 `tour.game.ch1`), 장을 넘는 것 `KEEP`/`joinKeep`(모습, `keep: true` 아이템), 조건 `evAll`, 나오기 `visible`(show)
-- 할 일과 살펴보기: `runAct`(acts: say → choose/game → get, emit → done), `findAt`/`gotFind`(after, need, game), `spotAt`(거울 같은 칸)
+- 할 일과 살펴보기: `runAct`(acts: say → choose/game → get, emit → done, `chain` 다음 할 일, `leave` 걸어 나가기 `leaveTo`/`walkPath`/`walkStep`), `findAt`/`gotFind`(after, need, game), `spotAt`(거울 같은 칸)
 - 미니게임: `startMini`/`endMini`/`miniAgain`(mini.js, `#battle` 틀을 빌려 씀), `MINI.planeshot`, `MINI.starpuzzle`, `MINI.stagelight`, `MINI.carolquiz`(끝날 때 `end` 로 음악 되돌림), `MINI.scene`(엔딩 같은 짧은 장면)
 - 그림(art.js): `TILE`(바닥, 벽), `THING`(악기, 물건), `personImg`(사람 16x16 도트, `POSE`, 머리 모양 `HAIR`, 치마·아이)
 - 지도, 움직임: `maps`, `stairsAt`(world.js), `walkable`, `tryMove`(play.js), `tick`, `draw`(view.js)

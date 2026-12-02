@@ -94,7 +94,7 @@ function draw() {
     if (o.type === "person") {
       q = at(o.x, o.y - 0.25);
       shadow(q);
-      ctx.drawImage(personImg(o.look, o.dir || "down", 0), q[0], q[1]);
+      ctx.drawImage(personImg(o.look, o.dir || "down", o.leaving && (now / 120 | 0) % 2 ? 1 : 0), q[0], q[1]);
       if (o.cry && !st.given[o.id] && (now / 400 | 0) % 2) { var ky = o.look && o.look.kid ? 2 : 0; ctx.fillStyle = "#5dade2"; ctx.fillRect(q[0] + 4, q[1] + 8 + ky, 1, 2); ctx.fillRect(q[0] + 11, q[1] + 9 + ky, 1, 2); }
       // 돌려받은 물건을 품에 안고 있다 (시온이의 파란 성경책)
       if (o.give && st.given[o.id] && itemImg(o.give.need)) ctx.drawImage(itemImg(o.give.need), 0, 0, 16, 16, q[0] + 5, q[1] + 9, 6, 6);

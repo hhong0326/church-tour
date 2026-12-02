@@ -172,13 +172,13 @@
         sayIf: [{ after: "go:newkid", say: ["아까 구석에 있던 아이, 같이 무대에 갔다면서요?", "잘됐어요! 저도 발표회 때 인사해야겠어요."] }] },
       { map: "3f", type: "person", id: "newkid", x: 12, y: 13, dir: "left", name: "처음 온 아이", look: KID, show: { before: "go:newkid" },
         say: ["……", "(아이가 혼자 앉아 무언가를 꼭 쥐고 있어요.)"],
-        acts: [{ after: "talk:paul", emit: "go:newkid",
+        acts: [{ after: "talk:paul", emit: "go:newkid", leave: { to: { x: 4, y: 17 }, with: ["zion"] },   // 시온이와 함께 3층 문 밖으로 걸어 나간다
           say: ["…이거요? 아까 계단에서 주웠어요. 반짝여서요.", "…나는 여기 아는 사람이 없어서요."],
           choose: { q: "뭐라고 할까요?", options: [
             { label: "같이 무대에 가요!", ok: true, say: ["…정말요? 같이 가도 돼요?", "(아이가 조각을 꼭 쥐고 일어나요.)"] },
             { label: "그 조각, 저 줄래요?", say: ["……", "(아이가 조각을 등 뒤로 숨겼어요. 다른 말을 해 볼까요?)"] },
           ] },
-          done: ["무대에서 기다릴게요."] }] },
+          done: ["(시온이가 달려와 아이 손을 잡아요)", "시온: 같이 가자! 무대 어딘지 내가 알아!", "…무대에서 기다릴게요."] }] },
       // 5층: 골방 음악작업실의 찬양팀 리더, 탁구 치는 신명기
       { map: "5f", type: "person", id: "band", x: 2, y: 2, dir: "up", name: "찬양팀 리더", look: { hair: "#5a3a22", shirt: "#3a6fb5" },
         say: ["찬양팀 리더예요. 여기는 제 음악작업실이에요.", "요즘 성탄 발표회 곡을 다듬고 있어요."],

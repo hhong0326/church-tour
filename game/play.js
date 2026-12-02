@@ -50,8 +50,43 @@ function tick() {
     var o = others[id], sp = dt / STEP_MS;
     o.dx += Math.max(-sp, Math.min(sp, o.x - o.dx)); o.dy += Math.max(-sp, Math.min(sp, o.y - o.dy));
   });
+  walkStep(dt);
   draw();
   if (B) bDraw();
+}
+// 사람이 걸어서 나가기 (acts 의 leave). 한 칸씩 길을 따라 걷고, 다 걸으면 사라진다 (show 조건대로)
+var walkers = [];
+function leaveTo(o, to) {
+  var m = maps[P.map], path = walkPath(m, o.x, o.y, to.x, to.y);
+  if (!path) return;
+  o.leaving = true; walkers.push({ o: o, path: path, t: 0, k: 0, hold: true });   // 대사가 끝나면 걷기 시작 (go)
+}
+function walkPath(m, sx, sy, tx, ty) {
+  var prev = {}, q = [[sx, sy]], key = function (x, y) { return x + "," + y; };
+  prev[key(sx, sy)] = null;
+  while (q.length) {
+    var c = q.shift();
+    if (c[0] === tx && c[1] === ty) { var out = []; for (var p = c; p; p = prev[key(p[0], p[1])]) out.unshift(p); return out; }
+    [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) {
+      var nx = c[0] + d[0], ny = c[1] + d[1], k = key(nx, ny);
+      if (k in prev || nx < 0 || ny < 0 || nx >= m.w || ny >= m.h || SOLID.indexOf(tileAt(m, nx, ny)) >= 0) return;
+      var ob = objAt(m, nx, ny); if (ob && !ob.leaving) return;
+      prev[k] = c; q.push([nx, ny]);
+    });
+  }
+  return null;
+}
+function walkStep(dt) {
+  walkers = walkers.filter(function (w) {
+    if (w.hold) return true;
+    var a = w.path[w.k], b = w.path[w.k + 1];
+    if (!b) { w.o.leaving = false; w.o.x = a[0]; w.o.y = a[1]; return false; }
+    w.t += dt / (STEP_MS * 1.3);
+    if (w.t >= 1) { w.t = 0; w.k++; a = b; b = w.path[w.k + 1]; if (!b) { w.o.leaving = false; return false; } }
+    w.o.dir = b[0] > a[0] ? "right" : b[0] < a[0] ? "left" : b[1] > a[1] ? "down" : "up";
+    w.o.x = a[0] + (b[0] - a[0]) * w.t; w.o.y = a[1] + (b[1] - a[1]) * w.t; w.o.walking = true;
+    return true;
+  });
 }
 function frame() { tick(); requestAnimationFrame(frame); }
 // 화면 갱신이 멈추거나 느려지는 브라우저(일부 인앱 브라우저 등)에서도 걸음이 멈추지 않도록 시간으로 한 번 더 돌린다
@@ -147,11 +182,17 @@ function useObject(o) {
 // 사람의 할 일 하나: say → (고르기 choose 또는 미니게임 game) → get 아이템, emit 일 → done 대사 → (마지막이면 초대장)
 function runAct(o, a) {
   function finish() {
+    // leave: { to: {x, y}, with: [같이 나가는 사람 id] } 할 일을 마치면 걸어서 나간다 (예: 새 친구와 시온이가 3층 문 밖으로)
+    if (a.leave) [o.id].concat(a.leave.with || []).forEach(function (id) {
+      var who = maps[P.map].objs.filter(function (x) { return x.id === id && visible(x); })[0];
+      if (who) leaveTo(who, a.leave.to);
+    });
     if (a.drop) dropItem(a.drop);   // 쓴 물건은 가방에서 뺀다 (예: 무대에 단 별조각)
     if (a.get) { addItem(a.get); var it = ITEMS[a.get] || {}, n = st.counts[a.get] || 0; toast(it.total ? it.name + " " + n + "/" + it.total : it.name + " 을(를) 받았어요!", a.get); fanfare(); }
     if (a.emit) emit(a.emit);
     emit("talk:" + o.id); save();
     talk(o.name || "", a.done || [], function () {
+      walkers.forEach(function (w) { w.hold = false; });
       if (a.chain) { var nx = (o.acts || []).filter(function (b) { return evAll(b.after) && !(b.emit && st.ev[b.emit]); })[0]; if (nx) return runAct(o, nx); }   // chain: 다음 할 일로 바로 이어짐
       if (o.invite && st.q >= QUESTS.length) showInvite();
     });

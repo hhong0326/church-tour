@@ -71,6 +71,7 @@
 - `spots`: 물건이 없는 칸을 살펴볼 때의 말과 일 (`say`, `emit`, `after`, `sparkle: true` 면 반짝임). 예: 거울을 보면 `look:mirror`
 - 사람의 `acts`: `after` 일이 다 있었고 아직 안 한 할 일 중 첫 번째를 합니다. `say` → `choose`(고르기, `ok: true` 인 답만 진행) 또는 `game`(미니게임) → `drop` 쓴 아이템 빼기, `get` 아이템, `emit` 일 → `done` 대사. 다 한 뒤 다시 말을 걸면 `then`
 - 할 일에 `chain: true` 를 달면 그 할 일을 마친 뒤 다음 할 일을 말을 다시 걸지 않아도 바로 이어서 합니다 (2장: 조명 맞추기 → 엔딩 장면)
+- 할 일에 `leave: { to: { x, y }, with: [사람 id] }` 를 달면 마친 뒤 그 칸까지 걸어 나가고 사라집니다 (`show` 조건대로). 2장: 처음 온 아이와 시온이가 3층 문 밖으로
 - 사람의 `sayIf: [{ after, before, say }]`: `after` 일이 있은 뒤, `before` 일이 있기 전에만 하는 말. 미션 순서를 앞질렀을 때 어긋나는 대사를 바로잡을 때 씁니다 (예: 처음 온 아이를 먼저 데려왔을 때의 바울)
 - 장식(`sign`)의 `count: "아이템"`: 그림 이름 뒤에 모은 개수가 붙습니다 (`sprite: "starframe", count: "star", max: 4` → 조각을 찾을 때마다 `starframe0`~`starframe4`)
 - 사람의 `show: { after, before }`: 그 사이에만 나옵니다 (예: 새 친구가 3층에서 사라지고 무대에 나타남)

@@ -66,7 +66,7 @@ function firstChapter() {
 // 일어난 일(이벤트)이 모두 있었는지. 하나("talk:paul") 또는 여러 개(["all:star", "go:newkid"])
 function evAll(list) { return !list || [].concat(list).every(function (e) { return st.ev[e]; }); }
 // 사람에 show: { after, before } 가 있으면 그 사이에만 나온다 (예: 새 친구가 3층에서 무대로 옮겨 감)
-function visible(o) { var s = o.show; return !s || (evAll(s.after) && !(s.before && st.ev[s.before])); }
+function visible(o) { var s = o.show; return !s || o.leaving || (evAll(s.after) && !(s.before && st.ev[s.before])); }
 
 /* ---------- 상태와 저장 (저장이 안 되는 브라우저에서도 동작) ---------- */
 var S0 = null, P = { map: "", x: 0, y: 0, dir: "down", moving: false, fx: 0, fy: 0, t: 0, step: 0 };
