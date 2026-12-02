@@ -59,7 +59,7 @@
     start: { map: "1f", x: 6, y: 5, dir: "up" },
     intro: ["12월, 예임교회에 성탄 장식이 걸렸어요.", "25일 성탄 발표회를 앞두고 연극팀에 큰일이 생겼대요…"],
     items: {
-      star: { name: "별조각", desc: "성탄 발표회 무대에 달 베들레헴 별의 조각", icon: "star", total: 4, doneText: "별조각 네 개를 모두 찾았어요!" },
+      star: { name: "별조각", desc: "베들레헴 별의 조각. 모을수록 별이 채워져요. 맨 위 조각은 아직 없어요", icon: "star", frame: "starframe", total: 4, doneText: "별조각 네 개를 모두 찾았어요!" },
     },
     quests: [
       { text: "4층 본당 무대에서 연극팀 바울을 만나 보세요", until: "talk:paul" },
@@ -117,9 +117,9 @@
       // 4층 본당: 무대 양옆 트리, 바울, 목사님, (나중에) 새 친구와 시온이, 켜진 별
       { map: "4f", type: "sign", sprite: "tree", x: 1, y: 2, say: ["반짝이는 성탄 트리예요."] },
       { map: "4f", type: "sign", sprite: "tree", x: 20, y: 2, say: ["반짝이는 성탄 트리예요."] },
-      // 무대 위 빈 별 틀: 조각을 찾을 때마다 한 칸씩 빛난다. 별을 맞추면 켜진 별로 바뀐다
-      { map: "4f", type: "sign", sprite: "starframe", count: "star", max: 4, x: 11, y: 1, show: { before: "star:lit" },
-        say: ["베들레헴 별을 달 틀이에요.", "조각을 찾을 때마다 한 칸씩 빛나요. 맨 위는 아직 비어 있어요."] },
+      // 무대 위 빈 별 틀. 별을 맞추면 켜진 별로 바뀐다 (모은 조각은 가방의 별 그림에서 보인다)
+      { map: "4f", type: "sign", sprite: "starframe0", x: 11, y: 1, show: { before: "star:lit" },
+        say: ["베들레헴 별을 달 빈 틀이에요.", "부서진 조각을 다 모아 오면 여기서 맞춰요."] },
       { map: "4f", type: "sign", sprite: "bigstar", x: 11, y: 1, show: { after: "star:lit" }, say: ["다시 빛나는 베들레헴 별이에요.", "맨 위 조각은 새 친구가 끼웠어요."] },
       { map: "4f", type: "person", id: "paul", x: 11, y: 4, dir: "down", name: "바울", look: PAUL, invite: true,
         say: ["아, 큰일 났어요! 저는 연극팀 팀장 바울이에요.", "발표회 무대에 달 베들레헴 별이 다섯 조각으로 부서져 버렸어요.", "조각들이 교회 여기저기로 흩어졌나 봐요. 12월 25일 발표회 전까지 꼭 찾아야 해요!", "같이 찾아 주실래요? 네 조각을 모아 주세요."],

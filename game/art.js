@@ -210,9 +210,11 @@ function itemImg(id) {
   fn(function (x, y, w, h, col) { g.fillStyle = col; g.fillRect(x, y, w, h); }, g, it.color);
   return (iconCache[id] = c);
 }
+// 모으는 아이템에 frame 이 있으면 가방과 알림에서 모은 만큼 채워진 그림 (예: 별조각 → starframe0~4)
 function iconEl(id, px) {
   var c = document.createElement("canvas"); c.width = c.height = TS; c.className = "ico";
-  c.getContext("2d").drawImage(itemImg(id), 0, 0);
+  var it = ITEMS[id] || {}, fr = it.frame && it.total && thingImg(it.frame + Math.min(st.counts[id] || 0, it.frameMax || it.total));
+  c.getContext("2d").drawImage(fr || itemImg(id), 0, 0);
   c.style.width = c.style.height = (px || 36) + "px";
   return c;
 }

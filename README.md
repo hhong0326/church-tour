@@ -74,7 +74,7 @@
 - 할 일에 `leave: { to: { x, y }, with: [사람 id] }` 를 달면 마친 뒤 그 칸까지 걸어 나가고 사라집니다 (`show` 조건대로). 2장: 처음 온 아이와 시온이가 3층 문 밖으로
 - 장의 `spots`(살펴보는 칸): `x, y` 대신 `tile: "h"` 를 쓰면 그 지도의 그 글자 칸 어디든. `before`(이 일 뒤로는 아님), `game`·`gameOpt`, `get`, `emit`, `who`·`done`(마친 뒤 그 사람의 말), `invite` 도 씁니다. 2장 엔딩: 본당 의자 아무 데나 앉으면 마지막 리허설
 - 사람의 `sayIf: [{ after, before, say }]`: `after` 일이 있은 뒤, `before` 일이 있기 전에만 하는 말. 미션 순서를 앞질렀을 때 어긋나는 대사를 바로잡을 때 씁니다 (예: 처음 온 아이를 먼저 데려왔을 때의 바울)
-- 장식(`sign`)의 `count: "아이템"`: 그림 이름 뒤에 모은 개수가 붙습니다 (`sprite: "starframe", count: "star", max: 4` → 조각을 찾을 때마다 `starframe0`~`starframe4`)
+- 모으는 아이템의 `frame: "그림 이름"`: 가방과 알림 그림이 모은 개수만큼 채워집니다 (2장 별조각 `frame: "starframe"` → `starframe0`~`starframe4`)
 - 사람의 `show: { after, before }`: 그 사이에만 나옵니다 (예: 새 친구가 3층에서 사라지고 무대에 나타남)
 - `invite`: 이 장의 초대장 (없으면 맨 위 `invite`), `cafeNeed`: 쿠폰 없이 카페에 갔을 때 말
 - `theme: "christmas"`: 창문에 성탄 장식과 꼬마전구
