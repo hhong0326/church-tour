@@ -242,6 +242,7 @@ function runAct(o, a) {
 // 악기, 카페 카운터
 function useThing(o) {
   if (o.type === "inst") return openTour({ scene: o.scene || sceneHere(), open: "inst:" + o.id });
+  if (o.type === "planeboard") return planeBoard(o);   // 종이비행기 기록 겨루기 (game/planefly.js)
   if (o.type === "cafe") {
     // 커피 쿠폰이 있으면 실제 교환권으로 바꾸는 카페 화면을, 이미 바꿨으면 교환권을 다시 보여준다
     if (st.ticket) return showTicket();

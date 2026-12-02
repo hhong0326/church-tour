@@ -8,7 +8,7 @@
 
 ## 규칙
 - 정적 파일만 쓴다. 빌드 도구, 프레임워크, npm 의존성, 서버, DB 를 추가하지 않는다.
-  예외: 도트 게임의 "함께하기" 서버(`server/`, Cloudflare Worker). 위치, 인사, 짧은 한마디(채팅 말풍선)만 주고받고 저장하지 않는다. 없어도 게임이 동작해야 한다.
+  예외: 도트 게임의 "함께하기" 서버(`server/`, Cloudflare Worker). 위치, 인사, 짧은 한마디(채팅 말풍선), 종이비행기 기록(숫자 하나)만 주고받고 저장하지 않는다. 없어도 게임이 동작해야 한다.
 - `index.html` 은 모든 교회가 같이 쓰는 엔진이다. 특정 교회의 이름, 문구, 좌표, 사진 경로를 넣지 않는다.
   예외: 맨 위의 공유 미리보기(`og:`) 메타 태그. 미리보기 수집기는 JS 를 실행하지 않아 `config.js` 로 뺄 수 없다.
 - 교회별 내용은 `config.js`, `chapters/`(도트 게임 장마다 사람·대사·미션), `photos/` 에만 둔다. 새 기능은 `config.js` 에서 켜고 끌 수 있게 만들고, 설정이 없어도 동작하는 기본값을 둔다.
@@ -51,7 +51,7 @@ python3 -m http.server 8000
 
 ## 도트 게임 (game.html 은 화면 틀, 코드는 game/ 에 나눠 둠)
 빌드 없이 `<script src>` 로 차례대로 불러오고, 파일끼리는 전역 변수와 함수로 이어진다. 새 파일은 game.html 아래쪽 목록에 순서를 지켜 넣는다(불러올 때 바로 실행되는 코드는 앞 파일 것만 쓸 수 있다).
-`config.js` → `chapters/ch*.js`(장 내용) → `core.js`(설정, 공통 값) → `art.js`(도트 그림) → `world.js`(지도, 장, 상태, 저장) → `view.js`(그리기) → `play.js`(걷기, 대화, 미션, 가방, 투어 띄우기) → `battle.js`(만남) → `pingpong.js`(만남의 탁구) → `mini.js`(미니게임 틀) → `planeshot.js`·`starpuzzle.js`·`stagelight.js`·`carolquiz.js`·`scene.js`·`cardcatch.js`·`wordpuzzle.js` → `net.js`(함께하기) → `input.js`(조작) → `sound.js`(소리) → `main.js`(첫 화면, 장 고르기, 시작). 새 미니게임은 `game/` 에 파일 하나로 만든다.
+`config.js` → `chapters/ch*.js`(장 내용) → `core.js`(설정, 공통 값) → `art.js`(도트 그림) → `world.js`(지도, 장, 상태, 저장) → `view.js`(그리기) → `play.js`(걷기, 대화, 미션, 가방, 투어 띄우기) → `battle.js`(만남) → `pingpong.js`(만남의 탁구) → `mini.js`(미니게임 틀) → `planeshot.js`·`starpuzzle.js`·`stagelight.js`·`carolquiz.js`·`scene.js`·`cardcatch.js`·`wordpuzzle.js`·`planefly.js` → `net.js`(함께하기) → `input.js`(조작) → `sound.js`(소리) → `main.js`(첫 화면, 장 고르기, 시작). 새 미니게임은 `game/` 에 파일 하나로 만든다.
 - 장: `applyChapter`(장 내용을 G 에 합치고 사람을 지도에 놓음, `onChapter` 로 만남·음악 갱신), 저장 `saveKey`(장마다 `tour.game.ch1`), 장을 넘는 것 `KEEP`/`joinKeep`(모습, `keep: true` 아이템), 조건 `evAll`, 나오기 `visible`(show), 어두운 곳 `darkAt`(장의 dark, 막기는 `tryMove`, 그리기는 `draw` 끝), 공개 전 장 `hidden`(`CHAPTERS` 에서 뺌, `#ch3` 로만)
 - 할 일과 살펴보기: `runAct`(acts: say → choose/game → get, emit → done, `chain` 다음 할 일, `leave` 걸어 나가기 `leaveTo`/`walkPath`/`walkStep`), `findAt`/`gotFind`(after, need, game), `spotAt`/`runSpot`(거울 같은 칸, `tile` 로 의자 어디든, `games` 로 미니게임 여럿 차례로)
 - 미니게임: `startMini`/`endMini`/`miniAgain`(mini.js, `#battle` 틀을 빌려 씀), `MINI.planeshot`, `MINI.starpuzzle`, `MINI.stagelight`, `MINI.carolquiz`(`flash` 로 번쩍이며 시작, 끝날 때 `end` 로 음악 되돌림), `MINI.scene`(엔딩 같은 짧은 장면, `worship` 무대와 카운트다운), `MINI.cardcatch`(날리는 카드 받기), `MINI.wordpuzzle`(표어 낱말 맞추기)
@@ -62,5 +62,6 @@ python3 -m http.server 8000
 - 만남(battle.js, 아이가 튀어나오는 화면): `checkEncounter`(arrived 에서), `startBattle`, `battleMenu`, `quiz`(성경 골든벨), `planeStart`/`battleA`/`bDraw`(종이비행기), `pongStart`/`pongA`/`pongDraw`(탁구, pingpong.js), `bondUp`(친해지기, `must` 놀이를 이겨야 마지막 칸), `placeEncounters`
 - 층 이동: `tryMove`(E 엘리베이터), `arrived`/`useStairs`(s 계단), `warp`
 - 투어 화면 띄우기: `openTour`, `message` 수신 (coupon 이면 교환권 `st.ticket`)
-- 함께하기(net.js): `netZone`(구역 안에서만 연결), `netConnect`/`netPos`/2초 재전송, `others`, 채팅 `#chat`(머리 위 말풍선, `chatMs`). 서버는 `server/worker.js`
+- 종이비행기 기록 겨루기(planefly.js): `planeBoard`(지도의 planeboard 앞에서 A), `MINI.planefly`, 내 최고 기록 `KEEP.planeBest`, 방 최고 기록 `net.best`
+- 함께하기(net.js): `netZone`(구역 안에서만 연결, `ZONES` 구역마다 방이 다름), `netConnect`/`netPos`/2초 재전송, `others`, 채팅 `#chat`(머리 위 말풍선, `chatMs`). 서버는 `server/worker.js`
 - 소리(sound.js): `chipStart`/`chipPump`(bgm 을 사각파로), `chipSwap`(만남 화면 음악 `battleBgm` 으로 바꾸기), `blip`, `ding`, `fanfare`

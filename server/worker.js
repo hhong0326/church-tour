@@ -1,7 +1,8 @@
 /*
  * 도트 게임 "함께하기" 서버 (Cloudflare Workers + Durable Objects)
  *
- * 하는 일: 같은 방(room)에 접속한 사람들끼리 캐릭터 위치, 정해진 인사(이모트 번호), 짧은 한마디(40자)를 주고받는다.
+ * 하는 일: 같은 방(room)에 접속한 사람들끼리 캐릭터 위치, 정해진 인사(이모트 번호), 짧은 한마디(40자),
+ *          종이비행기 기록(숫자 하나, 3층 방)을 주고받는다. 최고 기록은 지금 접속한 사람들 것만 본다 (저장하지 않음).
  * 하지 않는 일: 이름, 로그인, 저장, 대화 기록. 한마디는 그 순간 접속한 사람에게만 전하고 버린다.
  *
  * 주소: wss://<워커 주소>/room/<방 이름>
@@ -15,6 +16,8 @@ const BURST = 10, PER_SEC = 20; // 위치는 한 번에 10개까지, 그 뒤로�
 const MIN_EMO_MS = 1000;        // 인사는 1초에 한 번
 const MIN_CHAT_MS = 2000;       // 한마디는 2초에 한 번
 const MAX_CHAT = 40;            // 한마디 최대 글자 수
+const MIN_PLANE_MS = 3000;      // 종이비행기 기록은 3초에 한 번
+const MAX_PLANE = 20;           // 게임에서 나올 수 있는 가장 먼 거리(m)
 // 거친 말은 가린다 (badwords.js 목록. 완벽하지 않음, 필요하면 그 파일에 더 적기)
 const DIRS = ["up", "down", "left", "right"];
 const COLOR = /^#[0-9a-fA-F]{6}$/;
@@ -44,7 +47,9 @@ export class Room extends DurableObject {
     server.serializeAttachment(me);
     // 새로 온 사람에게 지금 있는 사람들을 알려 준다
     const others = this.people().filter((p) => p.ready && p.id !== me.id).map(publicOf);
-    server.send(JSON.stringify({ t: "hello", id: me.id, others }));
+    // best: 지금 이 방에 있는 사람들의 종이비행기 최고 기록
+    const best = this.people().reduce((b, p) => Math.max(b, p.best || 0), 0);
+    server.send(JSON.stringify({ t: "hello", id: me.id, others, best }));
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -93,6 +98,13 @@ export class Room extends DurableObject {
       me.lastChat = now;
       ws.serializeAttachment(me);
       this.broadcast(ws, { t: "chat", id: me.id, text });
+    } else if (m.t === "plane") {
+      // 종이비행기를 날린 거리. 숫자만 받고, 게임에서 나올 수 없는 값은 버린다
+      const d = m.d | 0;
+      if (!me.ready || d < 1 || d > MAX_PLANE || now - (me.lastPlane || 0) < MIN_PLANE_MS) return;
+      me.lastPlane = now; me.best = Math.max(me.best || 0, d);
+      ws.serializeAttachment(me);
+      this.broadcast(ws, { t: "plane", id: me.id, d });
     }
   }
 

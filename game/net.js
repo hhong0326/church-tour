@@ -4,25 +4,31 @@
 
 /* ---------- 함께하기: 정해진 구역(예: 4층 본당)에 있을 때만 서버에 연결해 서로의 위치를 본다 ----------
    서버 주소가 없거나 연결이 안 되면 조용히 혼자 하기로 동작한다. 이름, 채팅 없이 모습과 위치, 정해진 인사말만 오간다. */
-var MULTI = G.multi || {}, net = { ws: null, inZone: false, retry: 0, timer: null, me: null }, others = {}, myEmo = null;
+var MULTI = G.multi || {}, net = { ws: null, inZone: false, zone: null, retry: 0, timer: null, me: null, best: 0 }, others = {}, myEmo = null;
+// 구역: multi.zone (방 multi.room) 과 multi.zones 의 구역들 (구역마다 room). 구역을 옮기면 방을 바꿔 다시 연결한다
+var ZONES = (MULTI.zone ? [MULTI.zone] : []).concat(MULTI.zones || []);
 function netZone() {
-  var inside = !!MULTI.server && inBox(MULTI.zone, P.map, P.x, P.y);
-  if (inside === net.inZone) return;
-  net.inZone = inside;
-  if (inside) netConnect(); else netClose();
-  $("emotes").hidden = !inside;
-  if (!inside) chatClose();
+  var z = MULTI.server ? ZONES.filter(function (b) { return inBox(b, P.map, P.x, P.y); })[0] || null : null;
+  if (z === net.zone) return;
+  netClose();
+  net.zone = z; net.inZone = !!z; net.best = 0;
+  if (z) netConnect();
+  $("emotes").hidden = !z;
+  if (z) { var w = "여기 있는 사람들에게 한마디"; $("chatIn").placeholder = (z.name || "") + "에 있는 사람들에게 한마디"; $("chatIn").setAttribute("aria-label", z.name ? z.name + "에 있는 사람들에게 할 말" : w); }
+  else chatClose();
 }
 function netConnect() {
   if (net.ws || !net.inZone) return;
-  var url = MULTI.server.replace(/\/$/, "") + "/room/" + encodeURIComponent(MULTI.room || "main");
+  var url = MULTI.server.replace(/\/$/, "") + "/room/" + encodeURIComponent(net.zone.room || MULTI.room || "main");
   var ws;
   try { ws = new WebSocket(url); } catch (e) { return netRetry(); }
   net.ws = ws;
   ws.onopen = function () { net.retry = 0; netPos(); };
   ws.onmessage = function (e) {
     var m; try { m = JSON.parse(e.data); } catch (x) { return; }
-    if (m.t === "hello") { net.me = m.id; others = {}; (m.others || []).forEach(addOther); }
+    if (m.t === "hello") { net.me = m.id; others = {}; (m.others || []).forEach(addOther); net.best = Math.max(net.best, m.best | 0); }
+    // 다른 사람이 날린 종이비행기 기록: 머리 위에 잠깐 보이고, 이 방 최고 기록을 고친다
+    else if (m.t === "plane" && others[m.id]) { var d = Math.max(0, Math.min(99, m.d | 0)); net.best = Math.max(net.best, d); others[m.id].emo = "✈ " + d + "m"; others[m.id].emoUntil = performance.now() + 3500; }
     else if (m.t === "pos") addOther(m);
     else if (m.t === "leave") delete others[m.id];
     else if (m.t === "emo" && others[m.id]) { others[m.id].emo = MULTI.emotes[m.e] || ""; others[m.id].emoUntil = performance.now() + 2500; }

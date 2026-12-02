@@ -253,6 +253,7 @@ window.TOUR = {
   //   E 엘리베이터 (부딪히면 층 고르기, EE 두 칸이면 양쪽 문)   s 계단 (밟으면 지도의 stairs 로 이동, way: "up"/"down")
   // 지도의 objects (모든 장에 늘 있는 것)
   //   inst : 악기 (id 는 instruments 의 이름, 사진이 없는 층은 scene).   cafe : 카페 카운터.   sign : 안내판 (say, 그림은 sprite)
+  //   planeboard : 종이비행기 기록판 (need: 필요한 아이템, 기본 "plane")
   // look : 아무것도 없는 칸을 살펴봤을 때 문구 (지도 글자별)
   // areas : 구역 이름과 "사진 보기"에서 열 360도 공간
   // multi : 함께 접속한 사람이 보이는 곳. server 가 비어 있으면 혼자 하는 게임으로 동작합니다.
@@ -298,6 +299,8 @@ window.TOUR = {
       server: "wss://church-tour-room.yeim.workers.dev",   // 배포한 실시간 서버 주소 (예: wss://church-tour-room.아이디.workers.dev). 비우면 혼자 하기
       room: "yeim",
       zone: { map: "4f", x: 0, y: 0, w: 22, h: 17, name: "본당" },   // 이 안에 있을 때만 서로 보임
+      // 구역을 더 두려면 zones 에 적습니다. 구역마다 방(room)이 달라 서로 섞이지 않습니다. 3층: 종이비행기 기록 겨루기
+      zones: [{ map: "3f", x: 0, y: 0, w: 18, h: 23, name: "3층", room: "yeim-3f" }],
       emotes: ["반가워요", "아멘", "할렐루야", "👏"],
       chat: true,   // 본당에서 짧은 한마디(40자)를 말풍선으로. 기록은 남지 않습니다
     },
@@ -458,6 +461,8 @@ window.TOUR = {
         ],
         objects: [
           { type: "cafe", x: 4, y: 2 },
+          // 종이비행기 기록판: 앞에서 A 를 누르면 날려 보고, 함께 있는 사람들과 기록을 겨룬다 (종이비행기 아이템이 있어야 함)
+          { type: "planeboard", x: 7, y: 16 },
         ],
       },
     },
