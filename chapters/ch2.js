@@ -74,8 +74,11 @@
     spots: [
       { map: "5f", x: 8, y: 0, after: "talk:paul", sparkle: true, emit: "look:mirror",
         say: ["커다란 거울에 내 모습이 비쳐요.", "어? 거울 속, 내 뒤쪽 테이블 밑에 뭔가 반짝여요!"] },
-      { map: "4f", x: 18, y: 10, after: "light:ok", sparkle: true, emit: "look:window",
+      { map: "4f", x: 18, y: 10, after: "light:ok", emit: "look:window",
         say: ["본당 창문이 살짝 열려 있어요. 찬 바람이 솔솔 들어와요.", "창가 바닥에 뭔가 떨어져 있네요."] },
+      // 반짝이는 것은 창문이 아니라 바닥의 표어 조각 (그림은 아래 people 의 card)
+      { map: "4f", x: 17, y: 10, after: "light:ok", sparkle: true, emit: "look:card",
+        say: ["창가 바닥에 작은 카드 조각이 떨어져 있어요.", "'새해' 라는 글자만 보이고 나머지는 찢겨 있어요. 새해 표어의 한 조각일까요?", "창문 틈으로 들어온 바람에 조각이 들썩여요."] },
     ],
     people: [
       // 1층
