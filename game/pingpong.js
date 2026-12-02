@@ -1,11 +1,11 @@
 // 예임 GO · 만남 화면의 탁구 (3장 신명기). 만남(encounters)에 pong 이 있으면 "탁구" 를 고를 수 있다
-// 공이 내 쪽 탁자에 "통" 튄 뒤부터 라켓을 지나가기 전까지 A (약 0.7초). 그동안 내 머리 위에 "A!" 가 뜬다.
+// 공이 내 쪽 탁자에 "통" 튄 뒤 라켓에 닿을 즈음 A (약 0.4초). 그동안 내 머리 위에 "A!" 가 뜬다.
 // 일찍 누르면 점수는 그대로, 잠깐 못 휘두를 뿐. 첫 점은 밝게, 둘째 점부터는 내 조명 둘레만 보인다. 3점 먼저.
 // 박자를 맞히는 리듬 게임이 아니다 (PLAN.md "박자 판정 리듬 게임은 하지 않음"). 판정 폭을 넓게 두고 눈으로도 알려 준다
 // game.html 이 game/ 의 파일을 차례로 불러옵니다. 파일끼리는 전역 변수와 함수로 이어집니다
 "use strict";
 
-var PONG = { me: 22, him: 106, from: 0.55, until: 1.3, lock: 500, rally: 2, to: 3 };   // 라켓 자리 x, 칠 수 있는 때(한 박의 몇 배), 일찍 누르면 못 휘두르는 시간, 몇 번 받아치면 상대가 놓치는지, 몇 점 먼저
+var PONG = { me: 22, him: 106, from: 0.7, until: 1.15, lock: 500, rally: 2, to: 3 };   // 라켓 자리 x, 칠 수 있는 때(한 박의 몇 배), 일찍 누르면 못 휘두르는 시간, 몇 번 받아치면 상대가 놓치는지, 몇 점 먼저
 function pongReady(g, now) { var el = (now - g.t0) / g.beat; return !g.wait && g.dir === 1 && el >= PONG.from && el <= PONG.until && now - g.swingT >= PONG.lock; }
 function pongStart() {
   var e = B.e, p = e.pong || {};
