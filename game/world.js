@@ -137,11 +137,19 @@ function chapterGets(ch) {
   (ch.encounters || []).forEach(function (e) { if (e.reward) out[e.reward] = true; });
   return out;
 }
+// 여러 장에 걸쳐 모으는 것(예: 1장과 3장의 말랑 캔디)은 이 장에서 찾은 개수만 뺀다. 다른 장에서 모은 것은 남는다
 function clearKeep(ch) {
-  var gets = chapterGets(ch);
-  KEEP.items = KEEP.items.filter(function (i) { return !gets[i]; });
-  Object.keys(gets).forEach(function (i) { delete KEEP.counts[i]; });
-  (ch.finds || []).forEach(function (f) { delete KEEP.found[findKey(f)]; });
+  var gets = chapterGets(ch), here = {}, hid = {};
+  (ch.finds || []).forEach(function (f) {
+    hid[f.item] = true;
+    if (KEEP.found[findKey(f)]) here[f.item] = (here[f.item] || 0) + 1;
+    delete KEEP.found[findKey(f)];
+  });
+  Object.keys(gets).forEach(function (i) {
+    var left = hid[i] && KEEP.counts[i] ? KEEP.counts[i] - (here[i] || 0) : 0;
+    if (left > 0) { KEEP.counts[i] = left; return; }
+    delete KEEP.counts[i]; KEEP.items = KEEP.items.filter(function (x) { return x !== i; });
+  });
   saveKeep();
 }
 function has(item) { return st.items.indexOf(item) >= 0; }
@@ -158,3 +166,9 @@ function dropItem(item) { st.items = st.items.filter(function (i) { return i !==
 
 var cv = $("cv"), ctx = cv.getContext("2d"), VW = 11, VH = 13;
 var STEP_MS = 210;
+// 한 칸 걷는 시간. 가진 아이템에 speed (예: 0.7) 가 있으면 그만큼 빨라진다 (3장 하준이의 종이 독수리). 기본 걸음은 그대로
+function stepMs() {
+  var k = 1;
+  st.items.forEach(function (i) { var s = (ITEMS[i] || {}).speed; if (s && s < k) k = s; });
+  return STEP_MS * k;
+}

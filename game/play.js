@@ -50,13 +50,13 @@ function warp(map, x, y, dir) {
 function tick() {
   var now = performance.now(), dt = Math.min(250, now - (last || now)); last = now;
   if (P.moving) {
-    P.t += dt / STEP_MS;
+    P.t += dt / stepMs();
     if (P.t >= 1) { P.moving = false; P.t = 0; arrived(); }
   }
   if (!P.moving && held.length && !busy()) tryMove(held[held.length - 1]);
   // 다른 사람 위치는 받은 곳으로 부드럽게 따라간다
   Object.keys(others).forEach(function (id) {
-    var o = others[id], sp = dt / STEP_MS;
+    var o = others[id], sp = dt / (STEP_MS * 0.6);   // 빨리 걷는 사람(종이 독수리)도 뒤처져 보이지 않게 넉넉히
     o.dx += Math.max(-sp, Math.min(sp, o.x - o.dx)); o.dy += Math.max(-sp, Math.min(sp, o.y - o.dy));
   });
   walkStep(dt);

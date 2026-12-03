@@ -45,11 +45,11 @@ function draw() {
     ctx.drawImage(tileImg(tileKey(m, tx, ty)), ox + x * TS, oy + y * TS);
   }
   m.stairs.forEach(function (s) { if (s.box) drawStairsSign(s, cx, cy); });
-  // 모으는 물건(사탕 등)이 숨은 곳은 가끔 반짝인다
+  // 모으는 물건(사탕 등)이 숨은 곳은 가끔 반짝인다. finds 에 see 가 있으면 그 아이템(예: 마음의 눈)을 가진 뒤에만 반짝인다
   var tw = performance.now() / 1000;
   // 장의 spots 중 sparkle 이 있는 곳(예: 거울)도 아직 안 봤으면 반짝인다. 키 큰 물건(트리) 위에 숨은 것은 꼭대기에서
   (G.finds || []).forEach(function (f, i) {
-    if (f.map !== m.id || !(ITEMS[f.item] || {}).total || st.found[findKey(f)] || KEEP.found[findKey(f)] || !evAll(f.after)) return;
+    if (f.map !== m.id || !(ITEMS[f.item] || {}).total || st.found[findKey(f)] || KEEP.found[findKey(f)] || !evAll(f.after) || (f.see && !has(f.see))) return;
     var tall = objAt(m, f.x, f.y), up = tall && TALL[tall.sprite] ? 1 : 0;
     sparkle(f.x, f.y - up, tw + i * 0.7);
   });

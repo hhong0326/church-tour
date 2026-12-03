@@ -12,4 +12,5 @@
 | [0002](0002-game-chapters.md) | 도트 게임을 장(chapters/)으로 나누기 | 결정 |
 | [0003](0003-room-capacity.md) | 함께하기 인원과 방 나누기 | 제안 |
 | [0004](0004-hosting.md) | 호스팅: GitHub Pages 유지 | 결정 (옮길 때 기준 포함) |
-| [0005](0005-3f-multi-plane-contest.md) | 3층도 함께하기: 종이비행기 기록 겨루기 | 결정 (서버 재배포 남음) |
+| [0005](0005-3f-multi-plane-contest.md) | 3층도 함께하기: 종이비행기 기록 겨루기 | 결정 |
+| [0006](0006-ability-rewards.md) | 능력 보상: 기본은 깎지 않고 위에 얹는다 | 결정 |

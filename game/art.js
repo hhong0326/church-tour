@@ -190,6 +190,22 @@ var ICON = {
       for (var x = 0; x < 16; x++) if (r[x] !== ".") R(x, y + 2, 1, 1, r[x] === "o" ? "#2a2420" : r[x] === "g" ? "#9aa3ad" : col);
     });
   },
+  // 종이 독수리: 날개를 활짝 편 종이접기 (3장 하준이)
+  eagle: function (R, g, col) {
+    col = col || "#fbf7ee";
+    ["oo............oo", "owo..........owo", "owwo........owwo", ".owwoo....oowwo.", ".owwwwoyyowwwwo.", "..owwwwoowwwwo..", "...oggwwwwggo...",
+     "....owwwwwwo....", ".....owwwwo.....", ".....owggwo.....", "......owwo......", "......oooo......"].forEach(function (r, y) {
+      for (var x = 0; x < 16; x++) if (r[x] !== ".") R(x, y + 2, 1, 1, r[x] === "o" ? "#2a2420" : r[x] === "g" ? "#9aa3ad" : r[x] === "y" ? "#e08a2a" : col);
+    });
+  },
+  // 흰 비둘기 (3장 마음의 눈)
+  dove: function (R) {
+    ["......oo........", ".....owwo...ooo.", "....owwwo..owwwo", "...owwwwo.owwkwy", ".oo.owwwwoowwwo.", "owwoowwwwwwwwo..", ".owwwwwwwwwwo...",
+     "..owwwwwwwwo....", "...oowwwwoo.....", ".....oooo......."].forEach(function (r, y) {
+      for (var x = 0; x < 16; x++) if (r[x] !== ".") R(x, y + 3, 1, 1, r[x] === "o" || r[x] === "k" ? "#2a2420" : r[x] === "y" ? "#e08a2a" : "#fffbe6");
+    });
+    R(1, 1, 1, 3, "#f6cf4a"); R(0, 2, 3, 1, "#f6cf4a");
+  },
   // 작은 조명 (손전등): 몸통과 노란 불빛
   light: function (R) {
     R(1, 6, 10, 6, "#2a2420"); R(2, 7, 8, 4, "#555a61"); R(3, 7, 1, 4, "#7d838b"); R(6, 5, 2, 2, "#2a2420"); R(6, 6, 2, 1, "#e53935");

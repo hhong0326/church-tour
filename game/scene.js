@@ -3,7 +3,8 @@
 //   cast: { 아이디: { name, look, x } }   무대 위 자리 x (0~128)
 //   steps: [{ in: 아이디(나옴), who: 말하는 사람 이름, say: [대사], fx: 효과 }]
 //   fx: "dark"(불 끄고 별만), "plane"(종이비행기가 별을 맞혀 기울어짐), "fix"(별을 바로 세우고 더 밝게),
-//       "ball"(탁구공 통통), "bow"(모두 나란히, 반짝임), "count"(5, 4, 3, 2, 1 숫자와 소리), "newyear"(새해 불꽃)
+//       "ball"(탁구공 통통), "bow"(모두 나란히, 반짝임), "count"(5, 4, 3, 2, 1 숫자와 소리), "newyear"(새해 불꽃),
+//       "dove"(위에서 빛줄기가 내리고 흰 비둘기가 날아와 머문다. worship 무대에서)
 //   stage: "worship" 이면 커튼과 별 대신 십자가 벽 (3장 송구영신예배). title, tag 로 위쪽 이름을 바꾼다. 단계의 wait 는 대사 전 기다림(ms)
 // game.html 이 game/ 의 파일을 차례로 불러옵니다. 파일끼리는 전역 변수와 함수로 이어집니다
 "use strict";
@@ -37,7 +38,7 @@ MINI.scene = {
   tap: function (x, y, B) { this.a(B); },
   sound: function (fx) {
     if (fx === "plane") whoosh();
-    if (fx === "fix") ding();
+    if (fx === "fix" || fx === "dove") ding();
     if (fx === "bow") fanfare();
     if (fx === "newyear") { fanfare(); var n = audio(); if (n) [0.4, 0.7, 1.1].forEach(function (t, i) { for (var j = 0; j < 5; j++) beep(96 - j * 2 - i, n.currentTime + t + j * 0.03, 0.04, "triangle", 0.05); }); }
     if (fx === "ball") { var a = audio(); if (a) [0, 0.35, 0.6, 0.78].forEach(function (t) { beep(91, a.currentTime + t, 0.04, "triangle", 0.12); }); }
@@ -58,6 +59,17 @@ MINI.scene = {
     g.fillStyle = "#d8c7a3"; g.fillRect(0, 46, 128, 26); g.fillStyle = "#c3b08a"; g.fillRect(0, 46, 128, 1);
     if (dark && !fx.newyear) { g.fillStyle = "rgba(20,16,30," + (0.55 * dark) + ")"; g.fillRect(0, 0, 128, 72); }
     this.people(g, now, B);
+    // 빛줄기와 흰 비둘기: 왼쪽 위에서 날아와 십자가 곁에 머문다
+    if (fx.dove) {
+      var dt = now - fx.dove, k = reduce ? 1 : Math.min(1, dt / 1600), e = 1 - (1 - k) * (1 - k);
+      g.fillStyle = "rgba(255,240,180," + (0.22 * e) + ")";
+      g.beginPath(); g.moveTo(58, 0); g.lineTo(70, 0); g.lineTo(104, 72); g.lineTo(24, 72); g.closePath(); g.fill();
+      var dx = Math.round(8 + (82 - 8) * e), dy = Math.round(30 - 18 * e - Math.sin(e * Math.PI) * 6 + (reduce ? 0 : Math.sin(now / 400)));
+      var up = !reduce && (now / 160 | 0) % 2;
+      (up ? ["..ww.....", "..www.ww.", "wwwwwwwwy", ".wwwwww..", "..www...."] : [".........", "......ww.", "wwwwwwwwy", ".wwwwww..", "..wwww..."]).forEach(function (r, y) {
+        for (var x = 0; x < r.length; x++) if (r[x] !== ".") { g.fillStyle = r[x] === "y" ? "#e08a2a" : "#fffbe6"; g.fillRect(dx + x, dy + y, 1, 1); }
+      });
+    }
     if (fx.count && !fx.newyear) {
       var n = B.count, pop = B.countT && now - B.countT < 120 && !reduce ? 1 : 0;   // 누른 순간 살짝 튄다
       if (B.mode === "count" && n >= 1) {
