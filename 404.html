@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>주소가 옮겨졌어요</title>
+<script>
+// 옮긴 주소로 보낸다. 뒤쪽 경로, ?물음, #장 표시(#ch2 등)는 그대로 붙인다
+(function () {
+  var rest = location.pathname.replace(/^\/church-tour\/?/, "");
+  location.replace("https://koinonia-labs.github.io/church-tour/" + rest + location.search + location.hash);
+})();
+</script>
+</head>
+<body><p>주소가 옮겨졌어요. <a href="https://koinonia-labs.github.io/church-tour/">새 주소로 가기</a></p></body>
+</html>
